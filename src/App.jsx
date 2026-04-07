@@ -6,10 +6,7 @@ import Login from './components/Login';
 import LandingPage from './components/LandingPage';
 import Dashboard from './components/Dashboard';
 
-/**
- * Main App Component - HARD BLOCK AT TOP LEVEL
- * No component initialization without authentication
- */
+
 function App() {
   return (
     <AuthProvider>
