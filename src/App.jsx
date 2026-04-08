@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DashboardProvider } from './context/DashboardContext';
@@ -6,92 +7,119 @@ import Login from './components/Login';
 import LandingPage from './components/LandingPage';
 import Dashboard from './components/Dashboard';
 
-
 function App() {
   return (
     <AuthProvider>
-      <StrictAuthGuard />
+      <Router>
+        <AppRoutes />
+      </Router>
     </AuthProvider>
   );
 }
 
 /**
- * STRICT Authentication Guard - Enhanced Hard Block Implementation
- * Prevents ANY dashboard component from mounting without authentication
- * Includes view state for navigation between landing and dashboard
+ * Protected Route Component
+ * Redirects to /login if user is not authenticated
  */
-const StrictAuthGuard = () => {
+const ProtectedRoute = ({ children }) => {
   const { isAuthenticated } = useAuth();
-  const [view, setView] = useState('dashboard'); // 'landing' or 'dashboard' - default to dashboard
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const location = useLocation();
 
-  // ENHANCED: Check both localStorage and cookies for auth persistence
-  const storedAuth = localStorage.getItem('isAuthenticated');
-  const cookieAuth = document.cookie.split('; ').find(row => row.startsWith('isAuthenticated='))?.split('=')[1];
+  if (!isAuthenticated) {
+    // Redirect to login, but save the location they tried to access
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return children;
+};
+
+/**
+ * Public Route Component (for login)
+ * Redirects to /dashboard if user is already authenticated
+ */
+const PublicRoute = ({ children }) => {
+  const { isAuthenticated } = useAuth();
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+};
+
+/**
+ * Main Routes Component with Animation
+ */
+const AppRoutes = () => {
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
   
-  // On mount, give a brief moment for AuthContext to restore state from storage
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsCheckingAuth(false);
-    }, 100);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // Check auth: trust any valid storage (state, localStorage, or cookie)
-  const isValidSession = isAuthenticated || storedAuth === 'true' || cookieAuth === 'true';
-
-  // MANDATORY HARD BLOCK: No side-effects, no dashboard initialization
-  if (!isValidSession && !isCheckingAuth) {
-    // Clear any invalid session data
-    if (storedAuth !== 'true') {
-      localStorage.removeItem('isAuthenticated');
-    }
-    return <Login />;
-  }
-
-  // Show loading while checking auth to prevent flash of login page
-  if (isCheckingAuth && !isAuthenticated && (storedAuth === 'true' || cookieAuth === 'true')) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="flex items-center gap-3">
-          <div className="w-6 h-6 border-2 border-[#055b65] border-t-transparent rounded-full animate-spin"></div>
-          <span className="text-slate-600">Restoring session...</span>
-        </div>
-      </div>
-    );
-  }
-
-  // Handle view change from landing to dashboard
-  const handleViewChange = (newView) => {
-    setView(newView);
-  };
+  // DEBUG: Log auth state on every render
+  console.log('[AppRoutes] isAuthenticated:', isAuthenticated, 'Path:', location.pathname);
 
   return (
-    <DashboardProvider>
-      <AnimatePresence mode="wait">
-        {view === 'landing' ? (
-          <motion.div
-            key="landing"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4, ease: "easeInOut" }}
-          >
-            <LandingPage onViewChange={handleViewChange} />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="dashboard"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4, ease: "easeInOut" }}
-          >
-            <Dashboard onViewChange={handleViewChange} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </DashboardProvider>
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        {/* Default Route - Redirect to Login */}
+        <Route path="/" element={<Navigate to="/login" replace />} />
+
+        {/* Login Route - Public, redirects to dashboard if authenticated */}
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+              >
+                <Login />
+              </motion.div>
+            </PublicRoute>
+          }
+        />
+
+        {/* Dashboard Route - Protected, requires authentication */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardProvider>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.4, ease: "easeInOut" }}
+                >
+                  <Dashboard />
+                </motion.div>
+              </DashboardProvider>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Landing Page Route - Protected */}
+        <Route
+          path="/landing"
+          element={
+            <ProtectedRoute>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+              >
+                <LandingPage />
+              </motion.div>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Catch-all - Redirect to Login */}
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </AnimatePresence>
   );
 };
 

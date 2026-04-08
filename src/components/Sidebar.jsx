@@ -1,32 +1,7 @@
 import React, { memo } from 'react';
-
 import { motion } from 'framer-motion';
-
 import { useAuth } from '../context/AuthContext';
-
-import { 
-
-  LayoutDashboard, 
-
-  Building2, 
-
-  Banknote, 
-
-  Smartphone, 
-
-  Satellite, 
-
-  AlertTriangle, 
-
-  Landmark, 
-
-  Search, 
-
-  FileText, 
-
-  ShieldCheck
-
-} from 'lucide-react';
+import ExecutiveIcon from '../assets/Images/Bar chart in minimalist frame.png';
 
 
 
@@ -37,27 +12,16 @@ const Sidebar = memo(({ activeTab, setActiveTab, isOpen }) => {
 
 
   const navItems = [
-
-    { id: 'overview', label: 'Executive Summary', icon: LayoutDashboard, description: 'Executive Summary' },
-
-    { id: 'banl', label: 'BANL Switch', icon: Building2,  },
-
-    { id: 'imps', label: 'IMPS Switch', icon: Banknote, },
-
-    { id: 'upi', label: 'UPI Switch', icon: Smartphone, },
-
-    { id: 'npci-link', label: 'NPCI Link', icon: Satellite,  },
-
-    { id: 'errors', label: 'Failure Analysis', icon: AlertTriangle, },
-
-    { id: 'banks', label: 'Bank View', icon: Landmark, },  
-
-    { id: 'trace', label: 'Transaction Trace', icon: Search, },
-
-    { id: 'logs', label: 'Live Log Feed', icon: FileText, },
-
-    { id: 'audit', label: 'Compliance & Audit', icon: ShieldCheck,  },
-
+    { id: 'overview', label: 'Executive Summary', iconUrl: ExecutiveIcon,  },
+    { id: 'banl', label: 'BANL Switch', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Bank/3D/bank_3d.png' },
+    { id: 'imps', label: 'IMPS Switch', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Money%20with%20wings/3D/money_with_wings_3d.png' },
+    { id: 'upi', label: 'UPI Switch', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Mobile%20phone/3D/mobile_phone_3d.png' },
+    { id: 'npci-link', label: 'NPCI Link', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Satellite%20antenna/3D/satellite_antenna_3d.png' },
+    { id: 'errors', label: 'Failure Analysis', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Warning/3D/warning_3d.png' },
+    { id: 'banks', label: 'Bank View', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Classical%20building/3D/classical_building_3d.png' },
+    { id: 'trace', label: 'Transaction Trace', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Magnifying%20glass%20tilted%20left/3D/magnifying_glass_tilted_left_3d.png' },
+    { id: 'logs', label: 'Live Log Feed', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Page%20with%20curl/3D/page_with_curl_3d.png' },
+    { id: 'audit', label: 'Compliance & Audit', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Shield/3D/shield_3d.png' },
   ];
 
 
@@ -87,9 +51,6 @@ const Sidebar = memo(({ activeTab, setActiveTab, isOpen }) => {
       <ul className={`space-y-1 pb-4 ${isOpen ? 'px-3 pt-4' : 'px-1 pt-2'}`}>
 
         {navItems.map((item, index) => {
-
-          const Icon = item.icon;
-
           const isActive = activeTab === item.id;
 
           
@@ -126,7 +87,7 @@ const Sidebar = memo(({ activeTab, setActiveTab, isOpen }) => {
 
                 whileTap={{ scale: 0.98 }}
 
-                className={`w-full flex items-center gap-3 rounded-xl transition-all duration-300 group relative overflow-hidden ${
+                className={`w-full flex items-center gap-4 rounded-xl transition-all duration-300 group relative overflow-hidden ${
 
                   isOpen ? 'px-4 py-3' : 'px-2 py-3 justify-center'
 
@@ -188,23 +149,17 @@ const Sidebar = memo(({ activeTab, setActiveTab, isOpen }) => {
 
                   transition={{ type: "spring", stiffness: 400, damping: 17 }}
 
-                  className={`relative z-10 rounded-lg flex items-center justify-center transition-all duration-300 ${
-
+                  className={`relative z-10 rounded-lg flex items-center justify-center bg-transparent transition-all duration-300 ${
                     isOpen ? 'w-9 h-9' : 'w-10 h-10'
-
-                  } ${
-
-                    isActive 
-
-                      ? 'bg-[#055b65] text-white' 
-
-                      : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200 group-hover:text-[#0a2533]'
-
                   }`}
 
                 >
 
-                  <Icon className={`${isOpen ? 'w-5 h-5' : 'w-6 h-6'}`} strokeWidth={isActive ? 2.5 : 2} />
+                  <img 
+                    src={item.iconUrl} 
+                    alt={item.label} 
+                    className="w-9 h-9 object-contain transition-all duration-300"
+                  />
 
                 </motion.div>
 

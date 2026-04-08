@@ -5,7 +5,7 @@ import { useDashboard } from '../context/DashboardContext';
 import * as XLSX from 'xlsx';
 import totalTxnsIcon from '../assets/Images/Total TXN.png';
 import successTxnsIcon from '../assets/Images/Total Success Txn (2).png';
-import failedTxnsIcon from '../assets/Images/Failure_Txn_Rate-removebg-preview.png';
+import failedTxnsIcon from '../assets/Images/Total Failed Txn.png';
 import activeBanksIcon from '../assets/Images/Active Banks.png';
 import successRateIcon from '../assets/Images/success txn rate.png';
 import failureRateIcon from '../assets/Images/Failure_Txn_Rate-removebg-preview.png';
@@ -108,7 +108,7 @@ const KPICard = ({ title, value, unit, threshold, iconUrl, icon: IconComponent, 
                   <img src={iconUrl} alt={title} className="w-full h-full object-cover" />
                 )}
               </div>
-              <div className="text-xs font-medium text-slate-500">
+              <div className="text-base font-bold text-slate-700">
                 {title}
               </div>
             </div>
@@ -336,7 +336,7 @@ const ExecutiveSummary = () => {
       value: failedCount.toLocaleString(),
       unit: '',
       threshold: { type: 'max', value: 5000 },
-      icon: X,
+      iconUrl: failedTxnsIcon,
       color: 'rose'
     }
   ];

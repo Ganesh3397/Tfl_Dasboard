@@ -90,7 +90,7 @@ const Header = ({ onMenuToggle, isSidebarOpen }) => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, type: "spring" }}
         >
-          TFL Switch Monitoring
+          TFL Switch Monitoring System
         </motion.h1>
 
         {/* Far Right - Clock and User Profile */}

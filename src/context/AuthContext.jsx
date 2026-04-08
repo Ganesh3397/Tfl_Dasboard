@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 // Cookie helper functions
 const setCookie = (name, value, days = 30) => {
@@ -29,25 +29,19 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // ONE-TIME SESSION RESTORE: Check both localStorage and cookies on first load
+  // DEBUG: Log auth state on mount
   useEffect(() => {
     const storedAuth = localStorage.getItem('isAuthenticated');
     const cookieAuth = getCookie('isAuthenticated');
+    console.log('[AuthContext] Mount - localStorage:', storedAuth, 'cookie:', cookieAuth, 'state:', isAuthenticated);
     
-    // Trust either storage mechanism
-    const isValidAuth = storedAuth === 'true' || cookieAuth === 'true';
-    
-    if (isValidAuth) {
-      // Sync both storage mechanisms
-      localStorage.setItem('isAuthenticated', 'true');
-      setCookie('isAuthenticated', 'true', 30); // 30 days
-      setIsAuthenticated(true);
-    } else {
-      // Clear any invalid session data
-      localStorage.removeItem('isAuthenticated');
-      removeCookie('isAuthenticated');
-    }
-  }, []); // Empty dependency array - runs only once
+    // AUTO-RESTORE DISABLED: Always start with false, require manual login
+    // Clear any existing session data to force login
+    localStorage.removeItem('isAuthenticated');
+    removeCookie('isAuthenticated');
+    setIsAuthenticated(false);
+    console.log('[AuthContext] Session cleared - login required');
+  }, []);
 
   /**
    * Strict login function with hardcoded credentials only

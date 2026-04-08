@@ -3,14 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
- "scripts": {
-  "dev": "vite --no-host", 
-  "build": "vite build",
-  "lint": "eslint .",
-  "lint:fix": "eslint . --fix",
-  "preview": "vite preview",
-  "preview:build": "vite build && vite preview"
-},
+  "scripts": {
+    "dev": "vite --no-host",
+    "build": "vite build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "preview": "vite preview",
+    "preview:build": "vite build && vite preview"
+  },
   "dependencies": {
     "axios": "^1.14.0",
     "firebase": "^11.0.1",
@@ -21,6 +21,7 @@
     "lucide-react": "^0.574.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "react-router-dom": "^6.30.3",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

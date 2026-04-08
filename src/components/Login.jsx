@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Shield, Lock, Mail, Eye, EyeOff, AlertTriangle, User } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, AlertTriangle, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import tflLogo from '../assets/Images/TFL_logo.png';
 
-/**
- * Simple Login Form Component with Hardcoded Credentials
- * 
- * WARNING: This component uses hardcoded credentials for development/demo purposes only.
- * In production, implement proper backend authentication with secure credential handling.
- */
+
 const LoginForm = () => {
   const { login, loading, error, setError } = useAuth();
   const [credentials, setCredentials] = useState({
@@ -78,19 +74,23 @@ const LoginForm = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="glass rounded-xl shadow-2xl border border-white/20 p-8 w-full max-w-md backdrop-blur-lg"
+      className="bg-white/90 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-white/60 p-6 px-8 w-full max-w-md backdrop-blur-sm overflow-hidden"
     >
       {/* Header */}
-      <div className="text-center mb-8">
-        <div className="w-20 h-20 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-          <Shield className="w-10 h-10 text-white" />
+      <div className="text-center mb-2">
+        <div className="w-48 h-32 mx-auto mb-6 flex items-center justify-center">
+          <img 
+            src={tflLogo} 
+            alt="Trust Fintech Limited" 
+            className="w-full h-full object-contain"
+          />
         </div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">TFL Dashboard</h1>
-        <p className="text-gray-600">Monitoring System Access</p>
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">TFL Dashboard</h1>
+        <p className="text-gray-600 text-sm">Monitoring System Access</p>
       </div>
 
       {/* Login Form */}
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-3">
         {/* Error Message */}
         {error && (
           <motion.div
@@ -107,7 +107,7 @@ const LoginForm = () => {
 
         {/* Email Input */}
         <div>
-          <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
+          <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-1">
             Email Address
           </label>
           <div className="relative">
@@ -122,7 +122,7 @@ const LoginForm = () => {
               required
               value={credentials.email}
               onChange={handleInputChange}
-              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-colors"
+              className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#055b65]/20 focus:border-[#055b65] focus:shadow-[inset_0_2px_4px_rgba(0,0,0,0.06)] text-sm transition-all duration-200 bg-gray-50/50"
               placeholder="Enter your email"
               disabled={loading}
             />
@@ -131,7 +131,7 @@ const LoginForm = () => {
 
         {/* Password Input */}
         <div>
-          <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
+          <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-1">
             Password
           </label>
           <div className="relative">
@@ -146,7 +146,7 @@ const LoginForm = () => {
               required
               value={credentials.password}
               onChange={handleInputChange}
-              className="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-colors"
+              className="block w-full pl-10 pr-12 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm transition-colors"
               placeholder="Enter your password"
               disabled={loading}
             />
@@ -169,7 +169,7 @@ const LoginForm = () => {
         <button
           type="submit"
           disabled={loading || !isFormValid}
-          className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02]"
+          className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-xl shadow-lg shadow-indigo-500/30 text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#4338CA] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#4F46E5] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-indigo-500/50"
         >
           {loading ? (
             <div className="flex items-center space-x-2">
@@ -206,7 +206,7 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center px-4 py-8">
+    <div className="h-screen max-h-screen bg-gradient-to-br from-[#F0F9FA] via-[#E8F4F8] to-[#E3F2FD] flex items-center justify-center px-4 py-4 overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0" style={{
