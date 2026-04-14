@@ -2,6 +2,7 @@ import React, { memo } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import ExecutiveIcon from '../assets/Images/Bar chart in minimalist frame.png';
+import BanlIcon from '../assets/Images/BANL_Swich.png';
 
 
 
@@ -13,7 +14,7 @@ const Sidebar = memo(({ activeTab, setActiveTab, isOpen }) => {
 
   const navItems = [
     { id: 'overview', label: 'Executive Summary', iconUrl: ExecutiveIcon,  },
-    { id: 'banl', label: 'BANL Switch', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Bank/3D/bank_3d.png' },
+    { id: 'banl', label: 'BANL Switch', iconUrl: BanlIcon, isLargeIcon: true },
     { id: 'imps', label: 'IMPS Switch', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Money%20with%20wings/3D/money_with_wings_3d.png' },
     { id: 'upi', label: 'UPI Switch', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Mobile%20phone/3D/mobile_phone_3d.png' },
     { id: 'npci-link', label: 'NPCI Link', iconUrl: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Satellite%20antenna/3D/satellite_antenna_3d.png' },
@@ -44,11 +45,11 @@ const Sidebar = memo(({ activeTab, setActiveTab, isOpen }) => {
 
   return (
 
-    <nav className={`flex-1 overflow-y-auto no-scrollbar bg-white border-r border-slate-100 transition-all duration-300 ${isOpen ? '' : 'px-1'}`}>
+    <nav className={`flex-1 overflow-y-auto no-scrollbar bg-white border-r border-slate-200 transition-all duration-300 ${isOpen ? '' : 'px-1'}`}>
 
       {/* Navigation Menu */}
 
-      <ul className={`space-y-1 pb-4 ${isOpen ? 'px-3 pt-4' : 'px-1 pt-2'}`}>
+      <ul className={`space-y-1 pb-4 ${isOpen ? 'px-4 pt-4' : 'px-2 pt-2'}`}>
 
         {navItems.map((item, index) => {
           const isActive = activeTab === item.id;
@@ -87,81 +88,35 @@ const Sidebar = memo(({ activeTab, setActiveTab, isOpen }) => {
 
                 whileTap={{ scale: 0.98 }}
 
-                className={`w-full flex items-center gap-4 rounded-xl transition-all duration-300 group relative overflow-hidden ${
+                className={`w-full flex items-center justify-start ${isOpen ? 'gap-3' : 'gap-[2px]'} rounded-lg transition-colors duration-200 ${
 
-                  isOpen ? 'px-4 py-3' : 'px-2 py-3 justify-center'
+                  isOpen ? 'px-3 py-1.5' : 'px-1 py-1.5 justify-center'
 
                 } ${
 
                   isActive
 
-                    ? 'text-[#055b65] bg-[#f0f9fa] border-l-2 border-[#055b65]'
+                    ? 'bg-slate-100 text-slate-900'
 
-                    : 'text-slate-600 hover:text-[#0a2533] hover:bg-slate-50'
+                    : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
 
                 }`}
 
               >
 
-                {/* Active Background */}
-
-                {isActive && (
-
-                  <motion.div
-
-                    layoutId="sidebarActivePill"
-
-                    className="absolute inset-0 bg-[#f0f9fa] rounded-xl"
-
-                    initial={false}
-
-                    transition={{ 
-
-                      type: "spring", 
-
-                      stiffness: 400, 
-
-                      damping: 30 
-
-                    }}
-
-                  />
-
-                )}
 
                 
 
-                {/* Hover Background */}
-
-                {!isActive && (
-
-                  <div className="absolute inset-0 bg-slate-50 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                )}
-
-                
-
-                {/* Icon Container */}
-
-                <motion.div
-
-                  animate={isActive ? { scale: 1.1 } : { scale: 1 }}
-
-                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
-
-                  className={`relative z-10 rounded-lg flex items-center justify-center bg-transparent transition-all duration-300 ${
-                    isOpen ? 'w-9 h-9' : 'w-10 h-10'
-                  }`}
-
-                >
-
-                  <img 
-                    src={item.iconUrl} 
-                    alt={item.label} 
-                    className="w-9 h-9 object-contain transition-all duration-300"
+                {/* Icon Container - Minimal width */}
+                <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
+                  <img
+                    src={item.iconUrl}
+                    alt={item.label}
+                    className={`object-contain transition-all duration-300 ${
+                      item.isLargeIcon ? 'w-6 h-6' : 'w-5 h-5'
+                    }`}
                   />
-
-                </motion.div>
+                </div>
 
                 
 
@@ -171,9 +126,9 @@ const Sidebar = memo(({ activeTab, setActiveTab, isOpen }) => {
 
                   <div className="relative z-10 flex flex-col items-start">
 
-                    <span className={`text-sm font-medium transition-colors ${
+                    <span className={`text-sm font-semibold transition-colors ${
 
-                      isActive ? 'text-[#055b65]' : 'text-[#0a2533] group-hover:text-[#0a2533]'
+                      isActive ? 'text-slate-900' : 'text-slate-700 group-hover:text-slate-900'
 
                     }`}>
 
@@ -183,7 +138,7 @@ const Sidebar = memo(({ activeTab, setActiveTab, isOpen }) => {
 
                     <span className={`text-xs transition-colors ${
 
-                      isActive ? 'text-[#055b65]/70' : 'text-slate-400 group-hover:text-slate-500'
+                      isActive ? 'text-slate-500' : 'text-slate-500 group-hover:text-slate-600'
 
                     }`}>
 
@@ -197,27 +152,6 @@ const Sidebar = memo(({ activeTab, setActiveTab, isOpen }) => {
 
 
 
-                {/* Active Indicator - Left Teal Border */}
-
-                {isActive && (
-
-                  <motion.div
-
-                    layoutId="sidebarActiveIndicator"
-
-                    className={`absolute left-0 top-1/2 -translate-y-1/2 bg-[#055b65] rounded-r-full ${
-
-                      isOpen ? 'w-1 h-6' : 'w-0.5 h-8'
-
-                    }`}
-
-                    initial={false}
-
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-
-                  />
-
-                )}
 
               </motion.button>
 

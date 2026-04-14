@@ -78,15 +78,17 @@ const LoginForm = () => {
     >
       {/* Header */}
       <div className="text-center mb-2">
+        {/* TFL Monitoring Header Text */}
+        <h2 className="text-xl font-bold text-[#055b65] mb-4 tracking-wide">TFL Monitoring</h2>
         <div className="w-48 h-32 mx-auto mb-6 flex items-center justify-center">
-          <img 
-            src={tflLogo} 
-            alt="Trust Fintech Limited" 
+          <img
+            src={tflLogo}
+            alt="Trust Fintech Limited"
             className="w-full h-full object-contain"
           />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">TFL Dashboard</h1>
-        <p className="text-gray-600 text-sm">Monitoring System Access</p>
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">TFL Switching Monitoring Dashboard</h1>
+        {/* <p className="text-gray-600 text-sm">Monitoring System Access</p> */}
       </div>
 
       {/* Login Form */}
@@ -108,7 +110,7 @@ const LoginForm = () => {
         {/* Email Input */}
         <div>
           <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-1">
-            Email Address
+            User Address
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -169,21 +171,21 @@ const LoginForm = () => {
         <button
           type="submit"
           disabled={loading || !isFormValid}
-          className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-xl shadow-lg shadow-indigo-500/30 text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#4338CA] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#4F46E5] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-indigo-500/50"
+          className="w-full flex justify-center items-center py-2.5 px-4 border border-slate-300 rounded-xl shadow-lg shadow-slate-300/30 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 hover:shadow-blue-300/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-105"
         >
           {loading ? (
             <div className="flex items-center space-x-2">
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
+                className="w-5 h-5 border-2 border-slate-400 border-t-transparent rounded-full"
               />
               <span>Signing in...</span>
             </div>
           ) : (
             <div className="flex items-center space-x-2">
               <User className="w-5 h-5" />
-              <span>Sign In</span>
+              <span>Login</span>
             </div>
           )}
         </button>

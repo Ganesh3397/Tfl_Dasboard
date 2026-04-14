@@ -41,7 +41,7 @@ const Dashboard = ({ onViewChange }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="w-full h-full"
+            className="w-full h-full overflow-hidden"
           >
             <ExecutiveSummary />
           </motion.div>
@@ -200,8 +200,8 @@ const Dashboard = ({ onViewChange }) => {
             <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} isOpen={isSidebarOpen} />
           </aside>
 
-          {/* Main Content Area - Independent Scroll - Expands when sidebar closed */}
-          <main className={`flex-1 h-full overflow-y-auto no-scrollbar bg-white py-4 transition-all duration-300 ${isSidebarOpen ? 'px-6' : 'px-8'}`}>
+          {/* Main Content Area - No Scroll - Expands when sidebar closed */}
+          <main className={`flex-1 h-full overflow-hidden bg-white py-4 transition-all duration-300 ${isSidebarOpen ? 'px-6' : 'px-8'}`}>
             {renderContent()}
           </main>
         </div>

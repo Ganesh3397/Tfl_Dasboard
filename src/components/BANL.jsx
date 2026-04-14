@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import LiveFeed from './LiveFeed';
 import FailureIntelligencePanel from './FailureIntelligencePanel';
 import FlowMatrix from './FlowMatrix';
+import BanlIcon from '../assets/Images/BANL_Swich.png';
 
 /**
  * BANL Component - BANL Switch Monitoring Dashboard
@@ -22,7 +23,19 @@ const BANL = () => {
     >
       {/* Full Width Container - Vertical Stack Layout */}
       <div className="w-full mx-auto px-6 lg:px-8 min-h-full flex flex-col space-y-6 pb-10">
-        {/* Section 1 - 4-Stage Flow Matrix */}
+        {/* Section Header - BANL Switch Title with Icon */}
+        <div className="flex items-center gap-3 mb-2">
+          <img 
+            src={BanlIcon} 
+            alt="BANL Switch Icon" 
+            className="w-8 h-8 object-contain" 
+          />
+          <h2 className="text-2xl font-bold text-[#055b65]">
+            BANL Switch
+          </h2>
+        </div>
+
+        
         <div className="backdrop-blur-md bg-white/5 rounded-2xl border border-white/10 p-6">
           <FlowMatrix type="banl" />
         </div>
