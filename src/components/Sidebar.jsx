@@ -49,7 +49,7 @@ const Sidebar = memo(({ activeTab, setActiveTab, isOpen }) => {
 
       {/* Navigation Menu */}
 
-      <ul className={`space-y-1 pb-4 ${isOpen ? 'px-4 pt-4' : 'px-2 pt-2'}`}>
+      <ul className={`fixed top-20 left-0 right-0 space-y-1 pb-4 px-4 pt-4 bg-white border-r border-slate-200 ${isOpen ? 'w-64' : 'w-20'}`}>
 
         {navItems.map((item, index) => {
           const isActive = activeTab === item.id;

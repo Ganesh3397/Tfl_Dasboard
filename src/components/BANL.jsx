@@ -19,10 +19,10 @@ const BANL = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="min-h-full"
+      className="h-full overflow-hidden"
     >
       {/* Full Width Container - Vertical Stack Layout */}
-      <div className="w-full mx-auto px-6 lg:px-8 min-h-full flex flex-col space-y-6 pb-10">
+      <div className="w-full mx-auto px-6 lg:px-8 h-full flex flex-col space-y-6 pb-10 overflow-y-auto">
         {/* Section Header - BANL Switch Title with Icon */}
         <div className="flex items-center gap-3 mb-2">
           <img 

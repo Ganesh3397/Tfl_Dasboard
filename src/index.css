@@ -18,6 +18,7 @@
     margin: 0; 
     padding: 0; 
     overflow-x: hidden;
+    overflow-y: hidden;
     /* Clean Light Theme - Pure White */
     background: #ffffff;
     background-attachment: fixed;

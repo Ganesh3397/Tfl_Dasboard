@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { User, LogOut, Settings, Clock, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import HeaderLogo from '../assets/Images/Heder.png';
+import HeaderLogo from '../assets/Images/TFL_logo(2).png';
 
 const Header = ({ onMenuToggle, isSidebarOpen }) => {
   const { user, logout } = useAuth();
@@ -49,7 +49,7 @@ const Header = ({ onMenuToggle, isSidebarOpen }) => {
 
   return (
     
-    <header className="w-full bg-white text-gray-800 px-6 py-2 shadow-md sticky top-0 z-50 border-b border-slate-200">
+    <header className="w-full bg-white text-gray-800 px-6 py-2 shadow-md fixed top-0 left-0 right-0 z-50 border-b border-slate-200">
       <div className="flex items-center justify-between">
         
         {/* Left Side - Toggle + Expanded Logo */}

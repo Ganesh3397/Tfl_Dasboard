@@ -2,7 +2,7 @@
 // OTP/MFA functionality has been removed from the TFL Monitoring Dashboard
 // This file is kept for backward compatibility but is no longer used
 
-console.log('🔥 Firebase Auth disabled - OTP/MFA removed from TFL Dashboard');
+console.log(' Firebase Auth disabled - OTP/MFA removed from TFL Dashboard');
 
 // Export empty objects to prevent import errors
 export const auth = null;

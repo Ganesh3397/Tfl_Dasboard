@@ -3,22 +3,21 @@ import Footer from './Footer';
 
 /**
  * Layout Component - Unified Global Layout with Footer
- *
- * Features:
- * - Consistent Footer with copyright and system status
- * - Transparent background to show global navy gradient
- * - Professional Glassmorphism 2.0 theme
- * - Header is now managed by Dashboard for sidebar toggle functionality
+ * * Fixes:
+ * - Removed 'h-screen' to allow the page to expand based on content.
+ * - Removed 'overflow-hidden' which was preventing the scrollbar from appearing.
  */
 const Layout = ({ children }) => {
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
-      {/* Main Content Area - Children handle their own header and scrolling */}
-      <div className="flex-1 overflow-hidden">
+   
+    <div className="min-h-screen flex flex-col bg-transparent">
+      
+      
+      <div className="flex-1">
         {children}
       </div>
 
-      {/* Global Footer */}
+    
       <Footer />
     </div>
   );

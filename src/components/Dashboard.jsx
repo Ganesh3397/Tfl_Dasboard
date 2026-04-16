@@ -41,9 +41,11 @@ const Dashboard = ({ onViewChange }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="w-full h-full overflow-hidden"
+            className="h-full overflow-y-auto px-6 lg:px-8 py-6 pt-20 space-y-6"
           >
             <ExecutiveSummary />
+
+            
           </motion.div>
         );
 
@@ -53,7 +55,7 @@ const Dashboard = ({ onViewChange }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="h-full"
+            className="h-full overflow-hidden"
           >
             <BANL />
           </motion.div>
@@ -69,7 +71,7 @@ const Dashboard = ({ onViewChange }) => {
             className="min-h-full"
           >
             {/* Full Width Container - Vertical Stack Layout */}
-            <div className="w-full mx-auto px-6 lg:px-8 min-h-full flex flex-col space-y-6 pb-10">
+            <div className="w-full mx-auto px-6 lg:px-8 min-h-full flex flex-col space-y-6 pb-10 overflow-y-auto">
               {/* Section 1 - Flow Matrix */}
               <div className="bg-[#f0f9fa] rounded-2xl border border-[#cdeced] p-6 hover:border-[#055b65]/30 transition-all">
                 <FlowMatrix type={activeTab} />
@@ -185,26 +187,33 @@ const Dashboard = ({ onViewChange }) => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="h-full flex flex-col overflow-hidden"
+        className="h-screen flex flex-col overflow-hidden bg-[#f8fafc]"
       >
-        {/* Header with Sidebar Toggle */}
+        {/* Fixed Header at top */}
         <Header onMenuToggle={toggleSidebar} isSidebarOpen={isSidebarOpen} />
 
         <div className="flex flex-1 overflow-hidden">
-          {/* Sidebar - Independent Scroll - Collapsible */}
+          {/* Fixed Sidebar on left */}
           <aside 
-            className={`flex flex-col flex-shrink-0 h-full overflow-y-auto no-scrollbar transition-all duration-300 ${
-              isSidebarOpen ? 'w-64' : 'w-16'
-            }`}
+            className={`hidden md:flex flex-col flex-shrink-0 h-full transition-all duration-300 ${
+              isSidebarOpen ? 'w-64' : 'w-20'
+            } border-r border-slate-200 bg-white z-40`}
           >
             <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} isOpen={isSidebarOpen} />
           </aside>
 
-          {/* Main Content Area - No Scroll - Expands when sidebar closed */}
-          <main className={`flex-1 h-full overflow-hidden bg-white py-4 transition-all duration-300 ${isSidebarOpen ? 'px-6' : 'px-8'}`}>
+          {/* Scrollable Main Content Area */}
+          <main className="flex-1 h-full overflow-hidden">
             {renderContent()}
           </main>
         </div>
+
+        {/* Fixed Footer at bottom */}
+        <footer className="w-full bg-white text-gray-600 px-4 py-3 shadow-md fixed bottom-0 left-0 right-0 z-40 border-t border-slate-100 flex items-center justify-center">
+          <div className="text-xs font-medium">
+            © 2026 Trust Fintech Limited
+          </div>
+        </footer>
       </motion.div>
     </Layout>
   );
