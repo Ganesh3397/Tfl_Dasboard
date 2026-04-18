@@ -3,9 +3,9 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import { AnimatePresence, motion } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DashboardProvider } from './context/DashboardContext';
-import Login from './components/Login';
-import LandingPage from './components/LandingPage';
-import Dashboard from './components/Dashboard';
+import Login from './components/pages/Login';
+import LandingPage from './components/pages/LandingPage';
+import Dashboard from './components/pages/Dashboard';
 
 function App() {
   return (
