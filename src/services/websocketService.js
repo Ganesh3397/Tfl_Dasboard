@@ -51,7 +51,7 @@ class WebSocketService {
       };
 
       this.ws.onclose = (event) => {
-        console.log('🔌 WebSocket disconnected:', event.code, event.reason);
+        console.log(' WebSocket disconnected:', event.code, event.reason);
         this.isConnecting = false;
         this.stopHeartbeat();
         this.notifyListeners('disconnected', { code: event.code, reason: event.reason });
@@ -78,7 +78,7 @@ class WebSocketService {
     const { type, payload } = data;
     
     if (isDevelopment()) {
-      console.log('📨 WebSocket message:', type, payload);
+      console.log(' WebSocket message:', type, payload);
     }
 
     // Notify specific listeners
@@ -97,7 +97,7 @@ class WebSocketService {
       this.ws.send(message);
       
       if (isDevelopment()) {
-        console.log('📤 WebSocket sent:', type, payload);
+        console.log(' WebSocket sent:', type, payload);
       }
     } else {
       console.warn('WebSocket not connected, cannot send message:', type);
@@ -151,7 +151,7 @@ class WebSocketService {
     this.reconnectAttempts++;
     const delay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts - 1);
     
-    console.log(`🔄 Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts})`);
+    console.log(` Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts})`);
     
     setTimeout(() => {
       this.connect();

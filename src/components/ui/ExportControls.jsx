@@ -50,9 +50,9 @@ const ExportControls = () => {
     const timestamp = new Date().toISOString().split('T')[0];
     const formatInfo = exportFormats.find(f => f.id === format);
     
-    console.log(`📊 Export Action Triggered: ${format.toUpperCase()}`);
-    console.log(`📅 Timestamp: ${timestamp}`);
-    console.log(`📊 Available Data: ${liveFeed.length} transactions`);
+    console.log(` Export Action Triggered: ${format.toUpperCase()}`);
+    console.log(` Timestamp: ${timestamp}`);
+    console.log(` Available Data: ${liveFeed.length} transactions`);
     
     // Show UI notification for export request
     let notificationMessage = '';

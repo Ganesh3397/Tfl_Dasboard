@@ -15,6 +15,9 @@
     "axios": "^1.14.0",
     "firebase": "^11.0.1",
     "framer-motion": "^12.34.2",
+    "highcharts": "^12.6.0",
+    "highcharts-3d": "^0.1.7",
+    "highcharts-react-official": "^3.2.3",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.1.0",
     "jspdf-autotable": "^5.0.7",
@@ -22,6 +25,7 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^6.30.3",
+    "recharts": "^3.8.1",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

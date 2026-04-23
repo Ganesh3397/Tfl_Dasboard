@@ -13,6 +13,7 @@ import BankView from './BankView';
 import TransactionTrace from './TransactionTrace';
 import LiveLogFeed from './LiveLogFeed';
 import ComplianceAndAudit from './ComplianceAndAudit';
+import TransactionAnalytics from './TransactionAnalytics';
 
 /**
  * Dashboard Component - Full Dashboard Layout
@@ -83,6 +84,9 @@ const Dashboard = ({ onViewChange }) => {
 
       case 'trace':
         return <TransactionTrace />;
+
+      case 'analytics':
+        return <TransactionAnalytics />;
 
       case 'grafana':
         return <ComplianceAndAudit />;

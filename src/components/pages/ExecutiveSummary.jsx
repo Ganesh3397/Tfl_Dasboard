@@ -1,13 +1,14 @@
 
-
-
 import React, { useState, useEffect, memo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2, FileSpreadsheet, AlertCircle, TrendingUp, TrendingDown, Minus, ChevronDown } from 'lucide-react';
+import { Loader2, FileSpreadsheet, AlertCircle, TrendingUp, TrendingDown, Minus, ChevronDown, BarChart3 } from 'lucide-react';
 import { useDashboard } from '../../context/DashboardContext';
 import * as XLSX from 'xlsx';
-import axios from 'axios';
+import axios from 'axios';  
 import { CustomBankDropdown } from '../ui/BankTenantView';
+import AnalyticsModal from '../ui/AnalyticsModal';
+import TransactionAnalyticsChart from '../charts/TransactionAnalyticsChart';
+import analyticsService from '../../services/analyticsService';
 
 // Assets
 import totalTxnsIcon from '../../assets/Images/Total TXN.png';
@@ -252,6 +253,12 @@ const ExecutiveSummary = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [executiveData, setExecutiveData] = useState(STATIC_MOCK_DATA);
+  
+  // Analytics Modal State
+  const [isAnalyticsModalOpen, setIsAnalyticsModalOpen] = useState(false);
+  const [analyticsData, setAnalyticsData] = useState(null);
+  const [velocityData, setVelocityData] = useState(null);
+  const [isAnalyticsLoading, setIsAnalyticsLoading] = useState(false);
 
   // Bank list for dropdown - using code for selection, name for display
   const banks = [
@@ -316,6 +323,12 @@ const ExecutiveSummary = () => {
     const d = new Date();
     d.setDate(d.getDate() - 8);
     return d;
+  };
+
+  // Check if selected date is today
+  const isToday = (date) => {
+    const today = new Date();
+    return date.toDateString() === today.toDateString();
   };
 
   const formatDateForInput = (date) => date.toISOString().split('T')[0];
@@ -425,11 +438,65 @@ const ExecutiveSummary = () => {
     setIsLoading(false);
   };
 
+  // Handle opening analytics modal and fetching data
+  const handleGenerateGraph = async () => {
+    setIsAnalyticsLoading(true);
+    setIsAnalyticsModalOpen(true);
+    
+    try {
+      const result = await analyticsService.getTransactionAnalytics({
+        bankCode: selectedBank.toUpperCase(),
+        dateRange: 'today'
+      });
+      
+      // Set velocity data using same values as Executive Summary
+      const velocityData = {
+        successRate: executiveData.successRate,
+        failureRate: executiveData.failureRate,
+        avgResponse: executiveData.avgResponseTime,
+        currentTPS: executiveData.totalTps
+      };
+      
+      if (result.success) {
+        setAnalyticsData(result.data);
+      } else {
+        console.error('Failed to fetch analytics data:', result.message);
+        // Fallback to current executive data
+        setAnalyticsData({
+          totalTxn: executiveData.totalTransactions,
+          totalSuccessTxn: executiveData.successCount,
+          totalFailureTxn: executiveData.failedCount,
+          activeBanks: executiveData.activeBanks
+        });
+      }
+      
+      setVelocityData(velocityData);
+    } catch (error) {
+      console.error('Error fetching analytics:', error);
+      // Fallback to current executive data
+      setAnalyticsData({
+        totalTxn: executiveData.totalTransactions,
+        totalSuccessTxn: executiveData.successCount,
+        totalFailureTxn: executiveData.failedCount,
+        activeBanks: executiveData.activeBanks
+      });
+      setVelocityData({
+        successRate: executiveData.successRate,
+        failureRate: executiveData.failureRate,
+        avgResponse: executiveData.avgResponseTime,
+        currentTPS: executiveData.totalTps
+      });
+    } finally {
+      setIsAnalyticsLoading(false);
+    }
+  };
+
   // Get display code for the selected bank (shown in closed dropdown)
   const getSelectedBankCode = () => selectedBank;
 
   return (
-    <div className="bg-[#f0f9fa] rounded-2xl border border-[#cdeced] p-4 shadow-sm flex flex-col">
+    <>
+      <div className="bg-[#f0f9fa] rounded-2xl border border-[#cdeced] p-4 shadow-sm flex flex-col">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
         {/* Left side: Icon, Title, Date */}
         <div className="flex items-center gap-3">
@@ -502,15 +569,51 @@ const ExecutiveSummary = () => {
         <p className="text-[10px] text-slate-400 font-medium italic">
           * Data reflected for {selectedBank === 'ALL' ? 'All Connected Systems' : banks.find(b => b.code === selectedBank)?.name}
         </p>
-        <motion.button
-          whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-          onClick={handleDownloadExcel}
-          className="flex items-center gap-2 px-5 py-2.5 bg-[#055b65] text-white rounded-xl text-xs font-bold hover:bg-[#044a52] transition-all shadow-lg"
-        >
-          <FileSpreadsheet className="w-4 h-4" /> Download Report
-        </motion.button>
+        <div className="flex gap-3">
+          <motion.button
+            whileHover={{ scale: isToday(reportDate) ? 1 : 1.02 }} 
+            whileTap={{ scale: isToday(reportDate) ? 1 : 0.98 }}
+            onClick={isToday(reportDate) ? undefined : handleGenerateGraph}
+            disabled={isToday(reportDate)}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg ${
+              isToday(reportDate) 
+                ? 'bg-gray-400 text-gray-200 cursor-not-allowed' 
+                : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700'
+            }`}
+          >
+            <BarChart3 className="w-4 h-4" /> View Graph
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+            onClick={handleDownloadExcel}
+            className="flex items-center gap-2 px-5 py-2.5 bg-[#055b65] text-white rounded-xl text-xs font-bold hover:bg-[#044a52] transition-all shadow-lg"
+          >
+            <FileSpreadsheet className="w-4 h-4" /> Download Report
+          </motion.button>
+        </div>
       </div>
     </div>
+    
+    {/* Analytics Modal */}
+    <AnalyticsModal
+      isOpen={isAnalyticsModalOpen}
+      onClose={() => setIsAnalyticsModalOpen(false)}
+      title={`Graphic -Executive Summary (${formatDateForDisplay(reportDate)})`}
+      analyticsData={analyticsData || {
+        totalTxn: executiveData.totalTransactions,
+        totalSuccessTxn: executiveData.successCount,
+        totalFailureTxn: executiveData.failedCount,
+        activeBanks: executiveData.activeBanks
+      }}
+      velocityData={velocityData || {
+        successRate: executiveData.successRate,
+        failureRate: executiveData.failureRate,
+        avgResponse: executiveData.avgResponseTime,
+        currentTPS: executiveData.totalTps
+      }}
+      isLoading={isAnalyticsLoading}
+    />
+    </>
   );
 };
 

@@ -15,7 +15,7 @@ const SLAHeatmap = () => {
   const [selectedCell, setSelectedCell] = useState(null);
   const [timeRange, setTimeRange] = useState('1h');
 
-  console.log('🗺️ SLAHeatmap: Using centralized data from DashboardContext with TFL Section 16 compliant 10s refresh');
+  console.log(' SLAHeatmap: Using centralized data from DashboardContext with TFL Section 16 compliant 10s refresh');
 
   // TFL Section 5: SLA latency buckets configuration
   const latencyBuckets = [

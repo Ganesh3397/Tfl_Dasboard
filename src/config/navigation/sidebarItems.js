@@ -19,7 +19,7 @@ export const sidebarNavItems = [
   { id: 'errors', label: 'Failure Analysis', iconUrl: FailureAnalysisIcon, isLargeIcon: true},
   { id: 'banks', label: 'Bank View', iconUrl: BankViewIcon,isLargeIcon: true },
   { id: 'trace', label: 'Transaction Trace', iconUrl: TransactionTraceIcon,isLargeIcon: true },
-  { id: 'logs', label: 'Live Log Feed', iconUrl:LiveLogFeedIcon,isLargeIcon: true  },
+    { id: 'logs', label: 'Live Log Feed', iconUrl:LiveLogFeedIcon,isLargeIcon: true  },
   { id: 'audit', label: 'Compliance & Audit', iconUrl:ComplianceAuditIcon,isLargeIcon: true },
 ];
 

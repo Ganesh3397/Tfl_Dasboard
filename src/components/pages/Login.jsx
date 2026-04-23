@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, AlertTriangle, User } from 'lucide-react';
+import { AlertTriangle, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import Footer from '../layout/Footer';
 import tflLogo from '../../assets/Images/TFL_logo(2).png';
@@ -13,7 +13,6 @@ const LoginForm = () => {
     email: '',
     password: ''
   });
-  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -114,22 +113,14 @@ const LoginForm = () => {
             <input
               id="password"
               name="password"
-              type={showPassword ? 'text' : 'password'}
+              type="password"
               required
               value={credentials.password}
               onChange={handleInputChange}
-              className="w-full px-4 py-2.5 border border-slate-200/80 rounded-lg focus:outline-none text-sm transition-all duration-200 bg-white text-slate-700 pr-10 [&:-webkit-autofill]:bg-white [&:-webkit-autofill]:text-slate-700 [&:-webkit-autofill]:shadow-[inset_0_0_0px_1000px_white]"
+              className="w-full px-4 py-2.5 border border-slate-200/80 rounded-lg focus:outline-none text-sm transition-all duration-200 bg-white text-slate-700 [&:-webkit-autofill]:bg-white [&:-webkit-autofill]:text-slate-700 [&:-webkit-autofill]:shadow-[inset_0_0_0px_1000px_white]"
               placeholder="••••••••"
               disabled={loading}
             />
-            <button
-              type="button"
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-teal-600 transition-colors"
-              onClick={() => setShowPassword(!showPassword)}
-              disabled={loading}
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
           </div>
         </div>
 
