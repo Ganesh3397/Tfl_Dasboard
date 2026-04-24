@@ -249,7 +249,7 @@ const STATIC_MOCK_DATA = {
 const ExecutiveSummary = () => {
   const { kpis } = useDashboard();
   const [reportDate, setReportDate] = useState(new Date());
-  const [selectedBank, setSelectedBank] = useState('all');
+  const [selectedBank, setSelectedBank] = useState('ALL');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [executiveData, setExecutiveData] = useState(STATIC_MOCK_DATA);
@@ -438,57 +438,32 @@ const ExecutiveSummary = () => {
     setIsLoading(false);
   };
 
-  // Handle opening analytics modal and fetching data
+  // Handle opening analytics modal - uses same data as Executive Summary for synchronization
   const handleGenerateGraph = async () => {
     setIsAnalyticsLoading(true);
     setIsAnalyticsModalOpen(true);
     
-    try {
-      const result = await analyticsService.getTransactionAnalytics({
-        bankCode: selectedBank.toUpperCase(),
-        dateRange: 'today'
-      });
-      
-      // Set velocity data using same values as Executive Summary
-      const velocityData = {
-        successRate: executiveData.successRate,
-        failureRate: executiveData.failureRate,
-        avgResponse: executiveData.avgResponseTime,
-        currentTPS: executiveData.totalTps
-      };
-      
-      if (result.success) {
-        setAnalyticsData(result.data);
-      } else {
-        console.error('Failed to fetch analytics data:', result.message);
-        // Fallback to current executive data
-        setAnalyticsData({
-          totalTxn: executiveData.totalTransactions,
-          totalSuccessTxn: executiveData.successCount,
-          totalFailureTxn: executiveData.failedCount,
-          activeBanks: executiveData.activeBanks
-        });
-      }
-      
-      setVelocityData(velocityData);
-    } catch (error) {
-      console.error('Error fetching analytics:', error);
-      // Fallback to current executive data
-      setAnalyticsData({
-        totalTxn: executiveData.totalTransactions,
-        totalSuccessTxn: executiveData.successCount,
-        totalFailureTxn: executiveData.failedCount,
-        activeBanks: executiveData.activeBanks
-      });
-      setVelocityData({
-        successRate: executiveData.successRate,
-        failureRate: executiveData.failureRate,
-        avgResponse: executiveData.avgResponseTime,
-        currentTPS: executiveData.totalTps
-      });
-    } finally {
-      setIsAnalyticsLoading(false);
-    }
+    // Simulate async loading for better UX
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+    // Use current executiveData to ensure synchronization between views
+    const syncedAnalyticsData = {
+      totalTxn: executiveData.totalTransactions,
+      totalSuccessTxn: executiveData.successCount,
+      totalFailureTxn: executiveData.failedCount,
+      activeBanks: executiveData.activeBanks
+    };
+    
+    const syncedVelocityData = {
+      successRate: executiveData.successRate,
+      failureRate: executiveData.failureRate,
+      avgResponse: executiveData.avgResponseTime,
+      currentTPS: executiveData.totalTps
+    };
+    
+    setAnalyticsData(syncedAnalyticsData);
+    setVelocityData(syncedVelocityData);
+    setIsAnalyticsLoading(false);
   };
 
   // Get display code for the selected bank (shown in closed dropdown)
@@ -571,15 +546,10 @@ const ExecutiveSummary = () => {
         </p>
         <div className="flex gap-3">
           <motion.button
-            whileHover={{ scale: isToday(reportDate) ? 1 : 1.02 }} 
-            whileTap={{ scale: isToday(reportDate) ? 1 : 0.98 }}
-            onClick={isToday(reportDate) ? undefined : handleGenerateGraph}
-            disabled={isToday(reportDate)}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg ${
-              isToday(reportDate) 
-                ? 'bg-gray-400 text-gray-200 cursor-not-allowed' 
-                : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700'
-            }`}
+            whileHover={{ scale: 1.02 }} 
+            whileTap={{ scale: 0.98 }}
+            onClick={handleGenerateGraph}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700"
           >
             <BarChart3 className="w-4 h-4" /> View Graph
           </motion.button>

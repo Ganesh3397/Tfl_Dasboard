@@ -10,19 +10,11 @@ export default defineConfig({
     })
   ],
   
-  // Fix WebSocket HMR issues completely
+  // HMR enabled for faster development
   server: {
     port: 5173,
     host: true,
-    // Completely disable HMR to fix WebSocket issues
-    hmr: false,
-    // Alternative HMR configuration if needed
-    // hmr: {
-    //   overlay: false,
-    //   port: 5173,
-    //   clientPort: 5173,
-    //   host: 'localhost'
-    // },
+    hmr: true,
     watch: {
       usePolling: false,
       interval: 1000,
