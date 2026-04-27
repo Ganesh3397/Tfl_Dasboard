@@ -532,10 +532,17 @@ const ExecutiveSummary = () => {
   const handleGenerateGraph = async () => {
     setIsAnalyticsLoading(true);
     setIsAnalyticsModalOpen(true);
+<<<<<<< HEAD
 
     // Simulate async loading for better UX
     await new Promise(resolve => setTimeout(resolve, 300));
 
+=======
+    
+    // Simulate async loading for better UX
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+>>>>>>> 1f9fc485d41c0c6a880371094cc9e2162b079333
     // Use current executiveData to ensure synchronization between views
     const syncedAnalyticsData = {
       totalTxn: executiveData.totalTransactions,
@@ -543,14 +550,22 @@ const ExecutiveSummary = () => {
       totalFailureTxn: executiveData.failedCount,
       activeBanks: executiveData.activeBanks
     };
+<<<<<<< HEAD
 
+=======
+    
+>>>>>>> 1f9fc485d41c0c6a880371094cc9e2162b079333
     const syncedVelocityData = {
       successRate: executiveData.successRate,
       failureRate: executiveData.failureRate,
       avgResponse: executiveData.avgResponseTime,
       currentTPS: executiveData.totalTps
     };
+<<<<<<< HEAD
 
+=======
+    
+>>>>>>> 1f9fc485d41c0c6a880371094cc9e2162b079333
     setAnalyticsData(syncedAnalyticsData);
     setVelocityData(syncedVelocityData);
     setIsAnalyticsLoading(false);
@@ -663,6 +678,7 @@ const ExecutiveSummary = () => {
         )}
 
       </div>
+<<<<<<< HEAD
       {/* Analytics Modal */}
       <AnalyticsModal
         isOpen={isAnalyticsModalOpen}
@@ -682,6 +698,59 @@ const ExecutiveSummary = () => {
         }}
         isLoading={isAnalyticsLoading}
       />
+=======
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-2">
+        <div className="shadow-lg shadow-blue-200/50 rounded-xl">
+          <KPICard title="Success Rate" value={(executiveData.successRate || 0).toFixed(1)} unit="%" iconUrl={successRateIcon} index={4} trend="up" trendValue="+0.5%" gauge={executiveData.successRate} gaugeColor="#22c55e" />
+        </div>
+        <KPICard title="Failure Rate" value={(executiveData.failureRate || 0).toFixed(1)} unit="%" iconUrl={failureRateIcon} index={5} trend="down" trendValue="-0.1%" gauge={executiveData.failureRate} gaugeColor="#ef4444" />
+        <KPICard title="Avg Response" value={executiveData.avgResponseTime || 0} unit="ms" iconUrl={avgResponseTimeIcon} index={6} trend="down" trendValue="-12ms" />
+        <KPICard title="Current TPS" value={executiveData.totalTps || 0} unit=" TPS" iconUrl={currentTpsIcon} index={7} trend="up" trendValue="+5 TPS" />
+      </div>
+      <div className="mt-auto pt-2 border-t border-[#cdeced] flex justify-between items-center">
+        <p className="text-[10px] text-slate-400 font-medium italic">
+          * Data reflected for {selectedBank === 'ALL' ? 'All Connected Systems' : banks.find(b => b.code === selectedBank)?.name}
+        </p>
+        <div className="flex gap-3">
+          <motion.button
+            whileHover={{ scale: 1.02 }} 
+            whileTap={{ scale: 0.98 }}
+            onClick={handleGenerateGraph}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700"
+          >
+            <BarChart3 className="w-4 h-4" /> View Graph
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+            onClick={handleDownloadExcel}
+            className="flex items-center gap-2 px-5 py-2.5 bg-[#055b65] text-white rounded-xl text-xs font-bold hover:bg-[#044a52] transition-all shadow-lg"
+          >
+            <FileSpreadsheet className="w-4 h-4" /> Download Report
+          </motion.button>
+        </div>
+      </div>
+    </div>
+    
+    {/* Analytics Modal */}
+    <AnalyticsModal
+      isOpen={isAnalyticsModalOpen}
+      onClose={() => setIsAnalyticsModalOpen(false)}
+      title={`Graphic -Executive Summary (${formatDateForDisplay(reportDate)})`}
+      analyticsData={analyticsData || {
+        totalTxn: executiveData.totalTransactions,
+        totalSuccessTxn: executiveData.successCount,
+        totalFailureTxn: executiveData.failedCount,
+        activeBanks: executiveData.activeBanks
+      }}
+      velocityData={velocityData || {
+        successRate: executiveData.successRate,
+        failureRate: executiveData.failureRate,
+        avgResponse: executiveData.avgResponseTime,
+        currentTPS: executiveData.totalTps
+      }}
+      isLoading={isAnalyticsLoading}
+    />
+>>>>>>> 1f9fc485d41c0c6a880371094cc9e2162b079333
     </>
   );
 };

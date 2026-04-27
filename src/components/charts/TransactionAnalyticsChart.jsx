@@ -131,7 +131,11 @@ const TransactionAnalyticsChart = ({ data = {}, isLoading = false }) => {
       y: 22,
       style: {
         color: '#1f2937',
+<<<<<<< HEAD
         fontSize: '16px',
+=======
+        fontSize: '18px',
+>>>>>>> 1f9fc485d41c0c6a880371094cc9e2162b079333
         fontWeight: '600'
       }
     },
