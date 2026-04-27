@@ -1,14 +1,15 @@
-
 import React, { useState, useEffect, memo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2, FileSpreadsheet, AlertCircle, TrendingUp, TrendingDown, Minus, ChevronDown, BarChart3 } from 'lucide-react';
+import { Loader2, FileSpreadsheet, AlertCircle, TrendingUp, TrendingDown, Minus, ChevronDown, BarChart3, ExternalLink } from 'lucide-react';
 import { useDashboard } from '../../context/DashboardContext';
 import * as XLSX from 'xlsx';
-import axios from 'axios';  
+import axios from 'axios';
 import { CustomBankDropdown } from '../ui/BankTenantView';
 import AnalyticsModal from '../ui/AnalyticsModal';
 import TransactionAnalyticsChart from '../charts/TransactionAnalyticsChart';
 import analyticsService from '../../services/analyticsService';
+import { fetchExecutiveSummaryFromLoki, fetchHistoricalDataFromLoki } from '../../services/lokiService';
+
 
 // Assets
 import totalTxnsIcon from '../../assets/Images/Total TXN.png';
@@ -106,12 +107,16 @@ const CircularGauge = memo(({ percentage, color, size = 70, strokeWidth = 7 }) =
   const progressEnd = polarToCartesian(center, center, radius, progressAngle);
 
   const progressArcPath = ["M", start.x, start.y, "A", radius, radius, 0, 0, 1, progressEnd.x, progressEnd.y].join(" ");
-
   return (
     <div className="relative flex flex-col items-center" style={{ width: size, height: size * 0.7 }}>
       <svg width={size} height={size * 0.7} viewBox={`0 0 ${size} ${size * 0.7}`}>
-        <path d={bgArcPath} fill="none" stroke="#e2e8f0" strokeWidth={strokeWidth} strokeLinecap="round" />
-        <path d={progressArcPath} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" style={{ transition: 'all 0.5s ease' }} />
+        <defs>
+          <linearGradient id={`gauge-gradient-${color.replace('#', '')}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset={`${percentage}%`} stopColor={color} />
+            <stop offset={`${percentage}%`} stopColor="#e2e8f0" />
+          </linearGradient>
+        </defs>
+        <path d={bgArcPath} fill="none" stroke={`url(#gauge-gradient-${color.replace('#', '')})`} strokeWidth={strokeWidth} strokeLinecap="round" style={{ transition: 'all 0.5s ease' }} />
       </svg>
       <span className="absolute bottom-0 text-sm font-bold text-slate-700">{Math.round(percentage)}%</span>
     </div>
@@ -212,7 +217,10 @@ const KPICard = ({ title, value, unit, iconUrl, index, trend, trendValue, sparkl
   );
 };
 
-const USE_MOCK_DATA = true;
+const USE_MOCK_DATA = false;
+const USE_GRAFANA = false;
+const USE_PUBLIC_DASHBOARD = false;
+const USE_LOKI = true;
 
 // UPDATED DATA LOGIC
 const generateMockData = (date) => {
@@ -249,11 +257,11 @@ const STATIC_MOCK_DATA = {
 const ExecutiveSummary = () => {
   const { kpis } = useDashboard();
   const [reportDate, setReportDate] = useState(new Date());
-  const [selectedBank, setSelectedBank] = useState('all');
+  const [selectedBank, setSelectedBank] = useState('ALL');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [executiveData, setExecutiveData] = useState(STATIC_MOCK_DATA);
-  
+
   // Analytics Modal State
   const [isAnalyticsModalOpen, setIsAnalyticsModalOpen] = useState(false);
   const [analyticsData, setAnalyticsData] = useState(null);
@@ -281,7 +289,7 @@ const ExecutiveSummary = () => {
       const x = Math.sin(seed) * 10000;
       return x - Math.floor(x);
     };
-    
+
     if (bankCode === 'ALL') {
       // Generate varied data for All Banks based on date
       const dayVariation = 0.8 + randomFactor(dateSeed) * 0.4; // 0.8 to 1.2 variation
@@ -356,9 +364,99 @@ const ExecutiveSummary = () => {
         return;
       }
 
+      if (USE_GRAFANA) {
+        try {
+          console.log('Fetching Grafana data for bank:', selectedBank, 'date:', formatDateForInput(reportDate));
+          const data = await fetchExecutiveSummaryFromDashboard(
+            formatDateForInput(reportDate),
+            selectedBank
+          );
+          console.log('Grafana response:', data);
+          setExecutiveData(data);
+
+          // Use actual sparkline data from Grafana if available
+          if (data.sparklineData) {
+            setLiveSparklines({
+              totalTransactions: data.sparklineData.totalTransactions.length > 0
+                ? data.sparklineData.totalTransactions
+                : generateSparklineData(data.totalTransactions, 0.08),
+              successCount: data.sparklineData.successCount.length > 0
+                ? data.sparklineData.successCount
+                : generateSparklineData(data.successCount, 0.06),
+              failedCount: data.sparklineData.failedCount.length > 0
+                ? data.sparklineData.failedCount
+                : generateSparklineData(data.failedCount, 0.15),
+              activeBanks: data.sparklineData.activeBanks.length > 0
+                ? data.sparklineData.activeBanks
+                : generateSparklineData(data.activeBanks, 0.05),
+            });
+          } else {
+            // Fallback to generated sparklines
+            setLiveSparklines({
+              totalTransactions: generateSparklineData(data.totalTransactions, 0.08),
+              successCount: generateSparklineData(data.successCount, 0.06),
+              failedCount: generateSparklineData(data.failedCount, 0.15),
+              activeBanks: generateSparklineData(data.activeBanks, 0.05),
+            });
+          }
+        } catch (err) {
+          console.error("Grafana Error:", err);
+          setError("Failed to load data from Grafana dashboard.");
+          setExecutiveData(STATIC_MOCK_DATA);
+        } finally {
+          setIsLoading(false);
+        }
+        return;
+      }
+
+      if (USE_LOKI) {
+        try {
+          console.log('Fetching Loki data for bank:', selectedBank, 'date:', formatDateForInput(reportDate));
+          const data = await fetchExecutiveSummaryFromLoki(
+            formatDateForInput(reportDate),
+            selectedBank
+          );
+          console.log('Loki response:', data);
+          setExecutiveData(data);
+
+          // Use actual sparkline data from Loki if available
+          if (data.sparklineData) {
+            setLiveSparklines({
+              totalTransactions: data.sparklineData.totalTransactions.length > 0
+                ? data.sparklineData.totalTransactions
+                : generateSparklineData(data.totalTransactions, 0.08),
+              successCount: data.sparklineData.successCount.length > 0
+                ? data.sparklineData.successCount
+                : generateSparklineData(data.successCount, 0.06),
+              failedCount: data.sparklineData.failedCount.length > 0
+                ? data.sparklineData.failedCount
+                : generateSparklineData(data.failedCount, 0.15),
+              activeBanks: data.sparklineData.activeBanks.length > 0
+                ? data.sparklineData.activeBanks
+                : generateSparklineData(data.activeBanks, 0.05),
+            });
+          } else {
+            // Fallback to generated sparklines
+            setLiveSparklines({
+              totalTransactions: generateSparklineData(data.totalTransactions, 0.08),
+              successCount: generateSparklineData(data.successCount, 0.06),
+              failedCount: generateSparklineData(data.failedCount, 0.15),
+              activeBanks: generateSparklineData(data.activeBanks, 0.05),
+            });
+          }
+        } catch (err) {
+          console.error("Loki Error:", err);
+          setError("Failed to load data from Loki.");
+          setExecutiveData(STATIC_MOCK_DATA);
+        } finally {
+          setIsLoading(false);
+        }
+        return;
+      }
+
       try {
         const response = await axios.get(`/api/dashboard/executive-summary`, {
-          params: { 
+          params: {
             date: formatDateForInput(reportDate),
             bankCode: selectedBank // Using short code for API
           }
@@ -381,9 +479,11 @@ const ExecutiveSummary = () => {
       }
     };
     fetchDashboardData();
-  }, [reportDate]);
+  }, [reportDate, selectedBank]);
 
   useEffect(() => {
+    // Only fluctuate sparklines when using mock data, not real Loki data
+    // if (USE_MOCK_DATA) {
     const interval = setInterval(() => {
       sparklineCounterRef.current++;
       const timeOffset = Date.now() % 10000;
@@ -395,18 +495,8 @@ const ExecutiveSummary = () => {
       });
     }, 2000);
     return () => clearInterval(interval);
+    // }
   }, [executiveData]);
-
-  useEffect(() => {
-    const newData = generateBankMockData(selectedBank);
-    setExecutiveData(newData);
-    setLiveSparklines({
-      totalTransactions: generateSparklineData(newData.totalTransactions, 0.08),
-      successCount: generateSparklineData(newData.successCount, 0.06),
-      failedCount: generateSparklineData(newData.failedCount, 0.15),
-      activeBanks: generateSparklineData(newData.activeBanks, 0.05),
-    });
-  }, [selectedBank]);
 
   const isNpciConnected = kpis?.npciStatus?.status === 'Active' || kpis?.impsStatus?.connected || true;
 
@@ -438,57 +528,32 @@ const ExecutiveSummary = () => {
     setIsLoading(false);
   };
 
-  // Handle opening analytics modal and fetching data
+  // Handle opening analytics modal - uses same data as Executive Summary for synchronization
   const handleGenerateGraph = async () => {
     setIsAnalyticsLoading(true);
     setIsAnalyticsModalOpen(true);
-    
-    try {
-      const result = await analyticsService.getTransactionAnalytics({
-        bankCode: selectedBank.toUpperCase(),
-        dateRange: 'today'
-      });
-      
-      // Set velocity data using same values as Executive Summary
-      const velocityData = {
-        successRate: executiveData.successRate,
-        failureRate: executiveData.failureRate,
-        avgResponse: executiveData.avgResponseTime,
-        currentTPS: executiveData.totalTps
-      };
-      
-      if (result.success) {
-        setAnalyticsData(result.data);
-      } else {
-        console.error('Failed to fetch analytics data:', result.message);
-        // Fallback to current executive data
-        setAnalyticsData({
-          totalTxn: executiveData.totalTransactions,
-          totalSuccessTxn: executiveData.successCount,
-          totalFailureTxn: executiveData.failedCount,
-          activeBanks: executiveData.activeBanks
-        });
-      }
-      
-      setVelocityData(velocityData);
-    } catch (error) {
-      console.error('Error fetching analytics:', error);
-      // Fallback to current executive data
-      setAnalyticsData({
-        totalTxn: executiveData.totalTransactions,
-        totalSuccessTxn: executiveData.successCount,
-        totalFailureTxn: executiveData.failedCount,
-        activeBanks: executiveData.activeBanks
-      });
-      setVelocityData({
-        successRate: executiveData.successRate,
-        failureRate: executiveData.failureRate,
-        avgResponse: executiveData.avgResponseTime,
-        currentTPS: executiveData.totalTps
-      });
-    } finally {
-      setIsAnalyticsLoading(false);
-    }
+
+    // Simulate async loading for better UX
+    await new Promise(resolve => setTimeout(resolve, 300));
+
+    // Use current executiveData to ensure synchronization between views
+    const syncedAnalyticsData = {
+      totalTxn: executiveData.totalTransactions,
+      totalSuccessTxn: executiveData.successCount,
+      totalFailureTxn: executiveData.failedCount,
+      activeBanks: executiveData.activeBanks
+    };
+
+    const syncedVelocityData = {
+      successRate: executiveData.successRate,
+      failureRate: executiveData.failureRate,
+      avgResponse: executiveData.avgResponseTime,
+      currentTPS: executiveData.totalTps
+    };
+
+    setAnalyticsData(syncedAnalyticsData);
+    setVelocityData(syncedVelocityData);
+    setIsAnalyticsLoading(false);
   };
 
   // Get display code for the selected bank (shown in closed dropdown)
@@ -497,122 +562,126 @@ const ExecutiveSummary = () => {
   return (
     <>
       <div className="bg-[#f0f9fa] rounded-2xl border border-[#cdeced] p-4 shadow-sm flex flex-col">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
-        {/* Left side: Icon, Title, Date */}
-        <div className="flex items-center gap-3">
-          <img src={ExecutiveIcon} className="w-9 h-9" alt="Executive" />
-          <div className="flex flex-col">
-            <h2 className="text-2xl font-bold text-[#055b65]">Executive Summary</h2>
-            <span className="text-xs text-slate-500">Viewing report for {formatDateForDisplay(reportDate)}</span>
-          </div>
-        </div>
-
-        {/* Right side: Bank selector, Date picker, NPCI indicator */}
-        <div className="flex items-center gap-4 flex-wrap">
-          {/* Custom Bank Dropdown - Shows code when closed, full name in options */}
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-slate-600">Bank:</span>
-            <CustomBankDropdown 
-              banks={banks} 
-              selectedBank={selectedBank} 
-              onSelect={setSelectedBank} 
-            />
-          </div>
-
-          {/* Date Picker */}
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-slate-600">Date:</span>
-            <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-[#cdeced] shadow-sm">
-              <input
-                type="date"
-                min={formatDateForInput(getEightDaysAgo())}
-                max={formatDateForInput(getToday())}
-                className="text-sm font-semibold outline-none cursor-pointer text-slate-600 bg-transparent"
-                value={formatDateForInput(reportDate)}
-                onChange={(e) => setReportDate(new Date(e.target.value))}
-              />
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+          {/* Left side: Icon, Title, Date */}
+          <div className="flex items-center gap-3">
+            <img src={ExecutiveIcon} className="w-9 h-9" alt="Executive" />
+            <div className="flex flex-col">
+              <h2 className="text-2xl font-bold text-[#055b65]">Executive Summary</h2>
+              <span className="text-xs text-slate-500">Viewing report for {formatDateForDisplay(reportDate)}</span>
             </div>
           </div>
 
-          {/* NPCI Connectivity */}
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-white/80 rounded-lg border border-[#cdeced] shadow-sm">
-            <span className="text-[11px] font-bold tracking-wider text-slate-600">NPCI Connectivity:</span>
-            <span className={`inline-flex items-center gap-1.5 ${isNpciConnected ? 'text-emerald-600' : 'text-rose-600'}`}>
-              <span className={`w-2 h-2 rounded-full ${isNpciConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} />
-              <span className="text-[11px] font-bold">{isNpciConnected ? 'Active' : 'Disconnected'}</span>
-            </span>
+          {/* Right side: Bank selector, Date picker, NPCI indicator */}
+          <div className="flex items-center gap-4 flex-wrap">
+            {/* Custom Bank Dropdown - Shows code when closed, full name in options */}
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold text-slate-600">Bank:</span>
+              <CustomBankDropdown
+                banks={banks}
+                selectedBank={selectedBank}
+                onSelect={setSelectedBank}
+              />
+            </div>
+
+            {/* Date Picker */}
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold text-slate-600">Date:</span>
+              <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-[#cdeced] shadow-sm">
+                <input
+                  type="date"
+                  min={formatDateForInput(getEightDaysAgo())}
+                  max={formatDateForInput(getToday())}
+                  className="text-sm font-semibold outline-none cursor-pointer text-slate-600 bg-transparent"
+                  value={formatDateForInput(reportDate)}
+                  onChange={(e) => setReportDate(new Date(e.target.value))}
+                />
+              </div>
+            </div>
+
+            {/* NPCI Connectivity */}
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-white/80 rounded-lg border border-[#cdeced] shadow-sm">
+              <span className="text-[11px] font-bold tracking-wider text-slate-600">NPCI Connectivity:</span>
+              <span className={`inline-flex items-center gap-1.5 ${isNpciConnected ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <span className={`w-2 h-2 rounded-full ${isNpciConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} />
+                <span className="text-[11px] font-bold">{isNpciConnected ? 'Active' : 'Disconnected'}</span>
+              </span>
+            </div>
           </div>
         </div>
-      </div>
-      <AnimatePresence>
-        {isLoading && (
-          <div className="absolute inset-0 z-40 bg-white/50 backdrop-blur-[2px] flex items-center justify-center">
-            <Loader2 className="w-10 h-10 text-[#055b65] animate-spin" />
+        <AnimatePresence>
+          {isLoading && (
+            <div className="absolute inset-0 z-40 bg-white/50 backdrop-blur-[2px] flex items-center justify-center">
+              <Loader2 className="w-10 h-10 text-[#055b65] animate-spin" />
+            </div>
+          )}
+        </AnimatePresence>
+
+        {USE_PUBLIC_DASHBOARD ? (
+          <div className="relative mb-3">
+            <GrafanaPublicDashboard />
           </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 relative mb-3">
+              <KPICard title="Total Transactions" value={(executiveData.totalTransactions || 0).toLocaleString('en-IN')} unit="" iconUrl={totalTxnsIcon} index={0} trend="up" trendValue="+2.3%" sparklineData={liveSparklines.totalTransactions} />
+              <KPICard title="Total Success" value={(executiveData.successCount || 0).toLocaleString('en-IN')} unit="" iconUrl={successTxnsIcon} index={1} trend="up" trendValue="+1.1%" sparklineData={liveSparklines.successCount} />
+              <KPICard title="Total Failed" value={(executiveData.failedCount || 0).toLocaleString('en-IN')} unit="" iconUrl={failedTxnsIcon} index={2} trend="down" trendValue="-15%" sparklineData={liveSparklines.failedCount} />
+              <KPICard title="Active Banks" value={executiveData.activeBanks || 0} unit="" iconUrl={activeBanksIcon} index={3} trend="up" trendValue="+8%" sparklineData={liveSparklines.activeBanks} />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-2">
+              <div className="shadow-lg shadow-blue-200/50 rounded-xl">
+                <KPICard title="Success Rate" value={(executiveData.successRate || 0).toFixed(1)} unit="%" iconUrl={successRateIcon} index={4} trend="up" trendValue="+0.5%" gauge={executiveData.successRate} gaugeColor="#22c55e" />
+              </div>
+              <KPICard title="Failure Rate" value={(executiveData.failureRate || 0).toFixed(1)} unit="%" iconUrl={failureRateIcon} index={5} trend="down" trendValue="-0.1%" gauge={executiveData.failureRate} gaugeColor="#ef4444" />
+              <KPICard title="Avg Response" value={executiveData.avgResponseTime || 0} unit="ms" iconUrl={avgResponseTimeIcon} index={6} trend="down" trendValue="-12ms" />
+              <KPICard title="Current TPS" value={executiveData.totalTps || 0} unit=" TPS" iconUrl={currentTpsIcon} index={7} trend="up" trendValue="+5 TPS" />
+            </div>
+            <div className="mt-auto pt-2 border-t border-[#cdeced] flex justify-between items-center">
+              <p className="text-[10px] text-slate-400 font-medium italic">
+                * Data reflected for {selectedBank === 'ALL' ? 'All Connected Systems' : banks.find(b => b.code === selectedBank)?.name}
+              </p>
+              <div className="flex gap-3">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleGenerateGraph}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700"
+                >
+                  <BarChart3 className="w-4 h-4" /> View Graph
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                  onClick={handleDownloadExcel}
+                  className="flex items-center gap-2 px-5 py-2.5 bg-[#055b65] text-white rounded-xl text-xs font-bold hover:bg-[#044a52] transition-all shadow-lg"
+                >
+                  <FileSpreadsheet className="w-4 h-4" /> Download Report
+                </motion.button>
+              </div>
+            </div>
+          </>
         )}
-      </AnimatePresence>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 relative mb-3">
-        <KPICard title="Total Transactions" value={(executiveData.totalTransactions || 0).toLocaleString('en-IN')} unit="" iconUrl={totalTxnsIcon} index={0} trend="up" trendValue="+2.3%" sparklineData={liveSparklines.totalTransactions} />
-        <KPICard title="Total Success" value={(executiveData.successCount || 0).toLocaleString('en-IN')} unit="" iconUrl={successTxnsIcon} index={1} trend="up" trendValue="+1.1%" sparklineData={liveSparklines.successCount} />
-        <KPICard title="Total Failed" value={(executiveData.failedCount || 0).toLocaleString('en-IN')} unit="" iconUrl={failedTxnsIcon} index={2} trend="down" trendValue="-15%" sparklineData={liveSparklines.failedCount} />
-        <KPICard title="Active Banks" value={executiveData.activeBanks || 0} unit="" iconUrl={activeBanksIcon} index={3} trend="up" trendValue="+8%" sparklineData={liveSparklines.activeBanks} />
+
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-2">
-        <div className="shadow-lg shadow-blue-200/50 rounded-xl">
-          <KPICard title="Success Rate" value={(executiveData.successRate || 0).toFixed(1)} unit="%" iconUrl={successRateIcon} index={4} trend="up" trendValue="+0.5%" gauge={executiveData.successRate} gaugeColor="#22c55e" />
-        </div>
-        <KPICard title="Failure Rate" value={(executiveData.failureRate || 0).toFixed(1)} unit="%" iconUrl={failureRateIcon} index={5} trend="down" trendValue="-0.1%" gauge={executiveData.failureRate} gaugeColor="#ef4444" />
-        <KPICard title="Avg Response" value={executiveData.avgResponseTime || 0} unit="ms" iconUrl={avgResponseTimeIcon} index={6} trend="down" trendValue="-12ms" />
-        <KPICard title="Current TPS" value={executiveData.totalTps || 0} unit=" TPS" iconUrl={currentTpsIcon} index={7} trend="up" trendValue="+5 TPS" />
-      </div>
-      <div className="mt-auto pt-2 border-t border-[#cdeced] flex justify-between items-center">
-        <p className="text-[10px] text-slate-400 font-medium italic">
-          * Data reflected for {selectedBank === 'ALL' ? 'All Connected Systems' : banks.find(b => b.code === selectedBank)?.name}
-        </p>
-        <div className="flex gap-3">
-          <motion.button
-            whileHover={{ scale: isToday(reportDate) ? 1 : 1.02 }} 
-            whileTap={{ scale: isToday(reportDate) ? 1 : 0.98 }}
-            onClick={isToday(reportDate) ? undefined : handleGenerateGraph}
-            disabled={isToday(reportDate)}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg ${
-              isToday(reportDate) 
-                ? 'bg-gray-400 text-gray-200 cursor-not-allowed' 
-                : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700'
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" /> View Graph
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-            onClick={handleDownloadExcel}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[#055b65] text-white rounded-xl text-xs font-bold hover:bg-[#044a52] transition-all shadow-lg"
-          >
-            <FileSpreadsheet className="w-4 h-4" /> Download Report
-          </motion.button>
-        </div>
-      </div>
-    </div>
-    
-    {/* Analytics Modal */}
-    <AnalyticsModal
-      isOpen={isAnalyticsModalOpen}
-      onClose={() => setIsAnalyticsModalOpen(false)}
-      title={`Graphic -Executive Summary (${formatDateForDisplay(reportDate)})`}
-      analyticsData={analyticsData || {
-        totalTxn: executiveData.totalTransactions,
-        totalSuccessTxn: executiveData.successCount,
-        totalFailureTxn: executiveData.failedCount,
-        activeBanks: executiveData.activeBanks
-      }}
-      velocityData={velocityData || {
-        successRate: executiveData.successRate,
-        failureRate: executiveData.failureRate,
-        avgResponse: executiveData.avgResponseTime,
-        currentTPS: executiveData.totalTps
-      }}
-      isLoading={isAnalyticsLoading}
-    />
+      {/* Analytics Modal */}
+      <AnalyticsModal
+        isOpen={isAnalyticsModalOpen}
+        onClose={() => setIsAnalyticsModalOpen(false)}
+        title={`Graphic -Executive Summary (${formatDateForDisplay(reportDate)})`}
+        analyticsData={analyticsData || {
+          totalTxn: executiveData.totalTransactions,
+          totalSuccessTxn: executiveData.successCount,
+          totalFailureTxn: executiveData.failedCount,
+          activeBanks: executiveData.activeBanks
+        }}
+        velocityData={velocityData || {
+          successRate: executiveData.successRate,
+          failureRate: executiveData.failureRate,
+          avgResponse: executiveData.avgResponseTime,
+          currentTPS: executiveData.totalTps
+        }}
+        isLoading={isAnalyticsLoading}
+      />
     </>
   );
 };

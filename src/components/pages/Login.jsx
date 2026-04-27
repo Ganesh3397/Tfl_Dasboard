@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -17,12 +17,12 @@ const LoginForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
-    
+
     if (!credentials.email.trim() || !credentials.password.trim()) {
       setError('Please enter email and password');
       return;
     }
-    
+
     if (credentials.email === "Tfl@123" && credentials.password === "12345678") {
       try {
         const result = await login(credentials);
@@ -44,7 +44,7 @@ const LoginForm = () => {
       ...prev,
       [name]: value
     }));
-    
+
     if (error) {
       setError(null);
     }
@@ -59,25 +59,8 @@ const LoginForm = () => {
       transition={{ duration: 0.5 }}
       className="rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08)] border border-white/80 p-12 w-100 max-w-sm overflow-hidden" style={{ backgroundColor: 'rgb(229 229 209 / 50%)' }}
     >
-      {/* Login Title */}
-      
-
       {/* Login Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Error Message */}
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="bg-red-50 border border-red-200 rounded-lg p-3"
-          >
-            <div className="flex items-center space-x-3">
-              <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0" />
-              <span className="text-sm text-red-800 font-medium">{error}</span>
-            </div>
-          </motion.div>
-        )}
-
         {/* User Id Input */}
         <div className="flex items-center gap-3 mb-5">
           <div className="flex items-center gap-2 w-28 shrink-0">
@@ -94,7 +77,7 @@ const LoginForm = () => {
               required
               value={credentials.email}
               onChange={handleInputChange}
-            className="w-full px-4 py-2.5 border border-slate-200/80 rounded-lg focus:outline-none text-sm transition-all duration-200 bg-white text-slate-700 [&:-webkit-autofill]:bg-white [&:-webkit-autofill]:text-slate-700 [&:-webkit-autofill]:shadow-[inset_0_0_0px_1000px_white]"
+              className="w-full px-4 py-2.5 border border-slate-200/80 rounded-lg focus:outline-none text-sm transition-all duration-200 bg-white text-slate-700 [&:-webkit-autofill]:bg-white [&:-webkit-autofill]:text-slate-700 [&:-webkit-autofill]:shadow-[inset_0_0_0px_1000px_white]"
               placeholder="Tfl@123"
               disabled={loading}
             />
@@ -137,7 +120,6 @@ const LoginForm = () => {
                 transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                 className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
               />
-              <span>Signing in...</span>
             </div>
           ) : (
             <div className="flex items-center space-x-2">
@@ -151,7 +133,16 @@ const LoginForm = () => {
 };
 
 const Login = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, error, setError } = useAuth();
+
+  useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => {
+        setError(null);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [error, setError]);
 
   if (isAuthenticated) {
     return null;
@@ -159,6 +150,30 @@ const Login = () => {
 
   return (
     <div className="h-screen max-h-screen bg-white flex flex-col px-4 py-8 overflow-hidden relative">
+      {/* Error Message */}
+      {error && (
+        <motion.div
+          initial={{ opacity: 0, x: 20, y: -10 }}
+          animate={{ opacity: 1, x: 0, y: 0 }}
+          exit={{ opacity: 0, x: 20, y: -10 }}
+          className="fixed top-4 right-4 bg-red-50 border border-red-200 rounded-lg p-3 shadow-lg z-50 max-w-xs"
+        >
+          <div className="flex items-start space-x-3">
+            <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <span className="text-sm text-red-800 font-medium">{error}</span>
+            </div>
+            <button
+              onClick={() => setError(null)}
+              className="text-red-400 hover:text-red-600 transition-colors flex-shrink-0"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </motion.div>
+      )}
       <div className="flex-1 flex flex-col items-center justify-center">
         {/* Logo */}
         <motion.div

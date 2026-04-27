@@ -10,19 +10,11 @@ export default defineConfig({
     })
   ],
   
-  // Fix WebSocket HMR issues completely
+  // HMR enabled for faster development
   server: {
     port: 5173,
     host: true,
-    // Completely disable HMR to fix WebSocket issues
-    hmr: false,
-    // Alternative HMR configuration if needed
-    // hmr: {
-    //   overlay: false,
-    //   port: 5173,
-    //   clientPort: 5173,
-    //   host: 'localhost'
-    // },
+    hmr: true,
     watch: {
       usePolling: false,
       interval: 1000,
@@ -31,7 +23,22 @@ export default defineConfig({
     fs: {
       strict: false
     },
-    cors: true
+    cors: true,
+    proxy: {
+      '/loki-api': {
+        target: 'http://192.168.0.130:3100',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/loki-api/, ''),
+        configure: (proxy, options) => {
+          proxy.on('error', (err) => {
+            console.log('Loki proxy error', err);
+          });
+          proxy.on('proxyReq', (proxyReq, req, res) => {
+            console.log('Sending Loki request to target:', req.method, req.url);
+          });
+        }
+      }
+    }
   },
   
   // Build optimizations

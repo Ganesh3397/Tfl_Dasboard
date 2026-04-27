@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, BarChart3 } from 'lucide-react';
+import BarChartFrame from '../../assets/Images/Bar chart in minimalist frame.png';
 import TransactionAnalyticsChart from '../charts/TransactionAnalyticsChart';
 import TransactionVelocityChart from '../charts/TransactionVelocityChart';
 import analyticsService from '../../services/analyticsService';
@@ -32,10 +34,10 @@ const AnalyticsModal = ({ isOpen, onClose, title = "Generate Graph - Executive S
     }
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -72,14 +74,11 @@ const AnalyticsModal = ({ isOpen, onClose, title = "Generate Graph - Executive S
             className="relative w-full max-w-5xl max-h-[95vh] bg-white rounded-2xl shadow-2xl overflow-hidden"
           >
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center w-10 h-10 bg-blue-600 rounded-lg">
-                  <BarChart3 className="w-5 h-5 text-white" />
-                </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-2 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+              <div className="flex items-center gap-3 pl-4">
+                <img src={BarChartFrame} alt="Executive" className="w-9 h-9" />
                 <div>
                   <h2 className="text-xl font-bold text-gray-900">{title}</h2>
-                  <p className="text-sm text-gray-600">Interactive transaction visualization</p>
                 </div>
               </div>
               
@@ -126,26 +125,11 @@ const AnalyticsModal = ({ isOpen, onClose, title = "Generate Graph - Executive S
               )}
             </div>
 
-            {/* Footer */}
-            <div className="flex items-center justify-between p-6 border-t border-gray-200 bg-gray-50">
-              <p className="text-sm text-gray-600">
-                Last updated: {new Date().toLocaleString()}
-              </p>
-              <div className="flex gap-3">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={onClose}
-                  className="px-6 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg font-medium transition-colors"
-                >
-                  Close
-                </motion.button>
-              </div>
-            </div>
-          </motion.div>
+                      </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 

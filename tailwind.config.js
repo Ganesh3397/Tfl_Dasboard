@@ -15,7 +15,7 @@ export default {
         'status-link-down': '#991b1b',
       },
       fontFamily: {
-        'sans': ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        'sans': ['"Aptos Narrow"', 'Aptos', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
     },
   },

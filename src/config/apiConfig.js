@@ -34,7 +34,7 @@ const getWSURL = () => {
   return WS_URLS[env];
 };
 
-// API Endpoints Configuration
+// API Endpoints Configuration - Used Only
 export const API_ENDPOINTS = {
   // Health Check
   HEALTH: {
@@ -46,40 +46,19 @@ export const API_ENDPOINTS = {
     NPCI_CONNECTIVITY: '/health/npci-connectivity'
   },
 
-  // Authentication
-  AUTH: {
-    LOGIN: '/auth/login',
-    LOGOUT: '/auth/logout',
-    REFRESH: '/auth/refresh'
-  },
-
   // KPI Data
   KPI: {
     BASE: '/kpi',
     METRICS: '/kpi/metrics',
     REALTIME: '/kpi/realtime',
-    HISTORICAL: '/kpi/historical',
-    SLA: '/kpi/sla',
-    PERFORMANCE: '/kpi/performance',
-    SUCCESS_RATE: '/kpi/success-rate',
-    AVG_TIME: '/kpi/avg-time',
-    TOTAL_TRANSACTIONS: '/kpi/total-transactions',
-    PENDING_TRANSACTIONS: '/kpi/pending-transactions',
-    ERROR_RATE: '/kpi/error-rate',
-    TIMEOUT_RATE: '/kpi/timeout-rate'
+    HISTORICAL: '/kpi/historical'
   },
 
   // Transactions
   TRANSACTIONS: {
     BASE: '/transactions',
-    LIST: '/transactions/list',
     LIVE: '/transactions/live',
-    BY_ID: (id) => `/transactions/${id}`,
-    BY_RRN: (rrn) => `/transactions/rrn/${rrn}`,
-    TRACE: (id) => `/transactions/${id}/trace`,
-    FLOW_MATRIX: '/transactions/flow-matrix',
-    SEARCH: '/transactions/search',
-    EXPORT: '/transactions/export'
+    FLOW_MATRIX: '/transactions/flow-matrix'
   },
 
   // Flow Metrics
@@ -89,65 +68,22 @@ export const API_ENDPOINTS = {
     UPI:  '/metrics/flow?switch=UPI',
   },
 
-  // Heatmap Data
-  HEATMAP: {
-    DATA: '/metrics/heatmap',
-  },
-
   // Failure Intelligence
   FAILURE_INTELLIGENCE: {
     ERROR_CATEGORIES: '/failure-intelligence/categories',
-    TOP_ERROR_CODES: '/failure-intelligence/top-codes',
-    ERROR_ANALYSIS: '/failure-intelligence/analysis',
-    ERROR_TRENDS: '/failure-intelligence/trends',
-    ERROR_DETAILS: (code) => `/failure-intelligence/details/${code}`
+    TOP_ERROR_CODES: '/failure-intelligence/top-codes'
   },
 
   // Alerts
   ALERTS: {
     BASE: '/alerts',
-    LIST: '/alerts/list',
     ACTIVE: '/alerts/active',
-    HISTORY: '/alerts/history',
-    CREATE_RULE: '/alerts/rules',
-    UPDATE_RULE: (id) => `/alerts/rules/${id}`,
-    DELETE_RULE: (id) => `/alerts/rules/${id}`,
-    RULES: '/alerts/rules',
-    ACKNOWLEDGE: (id) => `/alerts/${id}/acknowledge`,
-    RESOLVE: (id) => `/alerts/${id}/resolve`,
-    NOTIFY: '/alerts/notify',
-    WEBHOOK: '/webhook/alerts'
-  },
-
-  // Logs
-  LOGS: {
-    BASE: '/logs',
-    LIST: '/logs/list',
-    SEARCH: '/logs/search',
-    BY_CORRELATION: (key) => `/logs/correlation/${key}`,
-    BY_RRN: (rrn) => `/logs/rrn/${rrn}`,
-    BY_UTR: (utr) => `/logs/utr/${utr}`,
-    BY_TXN_ID: (txnId) => `/logs/txn/${txnId}`,
-    AGGREGATION: '/logs/aggregation',
-    EXPORT: '/logs/export'
+    HISTORY: '/alerts/history'
   },
 
   // NPCI Connectivity
   NPCI: {
     BASE: '/npci/status',
-    HISTORY: '/npci/history',
-    HEALTH: '/npci/health',
-    METRICS: '/npci/metrics',
-    ALERTS: '/npci/alerts',
-    // TFL Section 11: NPCI TCP/IP Links
-    LINKS: {
-      PRIMARY: '/npci/links/primary',
-      SECONDARY: '/npci/links/secondary', 
-      BACKUP: '/npci/links/backup',
-      STATUS: '/npci/links/status',
-      WEBSOCKET: '/npci/links/stream'
-    },
-    CONNECTIVITY_CHECK: '/npci/connectivity-check',
     HEARTBEAT: '/npci/heartbeat',
     SOCKET_STATUS: '/npci/socket-status',
     TLS_HANDSHAKE: '/npci/tls-handshake',
@@ -158,46 +94,7 @@ export const API_ENDPOINTS = {
   // Banks
   BANKS: {
     LIST: '/banks/list',
-    STATUS: '/banks/status',
-    METRICS: (bankId) => `/banks/${bankId}/metrics`,
-    TENANT_DATA: (bankId) => `/banks/${bankId}/tenant`,
-    TENANT_VIEW: '/banks/tenant-view',
-    CONNECTIVITY: '/banks/connectivity',
-    BANK_SUMMARY: (bankId) => `/banks/${bankId}/summary`
-  },
-
-  // SLA Configuration
-  SLA: {
-    CONFIG: '/sla/config',
-    RULES: '/sla/rules',
-    UPDATE_RULE: (id) => `/sla/rules/${id}`,
-    BREACHES: '/sla/breaches',
-    REPORT: '/sla/report',
-    THRESHOLDS: '/sla/thresholds'
-  },
-
-  // Compliance & Audit
-  COMPLIANCE: {
-    CONTROLS: '/compliance/controls',
-    AUDIT_LOGS: '/compliance/audit',
-    REPORTS: '/compliance/reports',
-    STATUS: '/compliance/status'
-  },
-
-  // Export
-  EXPORT: {
-    CSV: '/export/csv',
-    EXCEL: '/export/excel',
-    PDF: '/export/pdf',
-    JSON: '/export/json'
-  },
-
-  // Configuration
-  CONFIG: {
-    GLOBAL: '/config/global',
-    USER: '/config/user',
-    DASHBOARD: '/config/dashboard',
-    REFRESH_RATES: '/config/refresh-rates'
+    TENANT_VIEW: '/banks/tenant-view'
   }
 };
 

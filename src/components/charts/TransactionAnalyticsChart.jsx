@@ -1,15 +1,12 @@
 import React, { useMemo } from 'react';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
-import Highcharts3D from 'highcharts/highcharts-3d';
+import highcharts3d from 'highcharts/highcharts-3d';
 import { motion } from 'framer-motion';
 
-// Initialize 3D modules with error handling
-try {
-  Highcharts3D(Highcharts);
-} catch (error) {
-  console.error('Highcharts 3D initialization error:', error);
-  // Fallback to 2D if 3D fails
+// Initialize 3D module
+if (typeof highcharts3d === 'function') {
+  highcharts3d(Highcharts);
 }
 
 const TransactionAnalyticsChart = ({ data = {}, isLoading = false }) => {
@@ -21,9 +18,18 @@ const TransactionAnalyticsChart = ({ data = {}, isLoading = false }) => {
   };
 
   const chartData = useMemo(() => ({
-    ...defaultData,
     ...data
   }), [data]);
+
+  // Calculate dynamic Y-axis range - ensure all values are numeric
+  const dataValues = [
+    Number(chartData.totalTxn) || 0,
+    Number(chartData.totalSuccessTxn) || 0,
+    Number(chartData.totalFailureTxn) || 0
+  ];
+  const maxValue = Math.max(...dataValues);
+  const yAxisMin = 0;
+  const yAxisMax = Math.max(100000, Math.ceil((maxValue * 1.2) / 50000) * 50000); // Minimum 100k, 50k intervals
 
   const chartOptions = useMemo(() => ({
     chart: {
@@ -32,24 +38,100 @@ const TransactionAnalyticsChart = ({ data = {}, isLoading = false }) => {
       style: {
         fontFamily: 'Inter, system-ui, sans-serif'
       },
-      marginTop: 50,
-      marginBottom: 80,
-      marginLeft: 80,
-      marginRight: 40,
-      // 3D configuration (will work if 3D module loads)
+      marginTop: 60,
+      marginBottom: 90,
+      marginLeft: 140,
+      marginRight: 60,
       options3d: {
         enabled: true,
-        alpha: 15,
+        alpha: 10,
         beta: 0,
-        depth: 100,
+        depth: 50,
         viewDistance: 25
+      },
+      events: {
+        load: function() {
+          const chart = this;
+          const renderer = chart.renderer;
+          
+          // Get axis positions
+          const xAxis = chart.xAxis[0];
+          const yAxis = chart.yAxis[0];
+          const plotLeft = chart.plotLeft;
+          const plotTop = chart.plotTop;
+          const plotWidth = chart.plotWidth;
+          const plotHeight = chart.plotHeight;
+          
+          // Origin point (where X and Y axes meet)
+          const originX = plotLeft;
+          const originY = plotTop + plotHeight;
+          
+          // X-axis end point
+          const xAxisEndX = plotLeft + plotWidth;
+          const xAxisEndY = originY;
+          
+          // Y-axis top point  
+          const yAxisTopX = originX;
+          const yAxisTopY = plotTop;
+          
+          // Draw main X-axis line from origin
+          renderer.path([
+            'M', originX, originY,
+            'L', xAxisEndX + 5, xAxisEndY
+          ])
+          .attr({
+            'stroke': '#000000',
+            'stroke-width': 1,
+            'zIndex': 100
+          })
+          .add();
+          
+          // Draw main Y-axis line from origin
+          renderer.path([
+            'M', originX, originY,
+            'L', yAxisTopX, yAxisTopY - 5
+          ])
+          .attr({
+            'stroke': '#000000',
+            'stroke-width': 1,
+            'zIndex': 100
+          })
+          .add();
+          
+          // X-axis arrowhead at end
+          renderer.path([
+            'M', xAxisEndX + 5, xAxisEndY,
+            'L', xAxisEndX - 3, xAxisEndY - 4,
+            'L', xAxisEndX - 3, xAxisEndY + 4,
+            'Z'
+          ])
+          .attr({
+            fill: '#000000',
+            'zIndex': 100
+          })
+          .add();
+          
+          // Y-axis arrowhead at top
+          renderer.path([
+            'M', yAxisTopX, yAxisTopY - 5,
+            'L', yAxisTopX - 4, yAxisTopY + 2,
+            'L', yAxisTopX + 4, yAxisTopY + 2,
+            'Z'
+          ])
+          .attr({
+            fill: '#000000',
+            'zIndex': 100
+          })
+          .add();
+        }
       }
     },
     title: {
       text: 'Transaction Analytics',
+      y: 22,
       style: {
         color: '#1f2937',
-        fontSize: '20px',
+        fontSize: '16px',
         fontWeight: '600'
       }
     },
@@ -92,58 +174,62 @@ const TransactionAnalyticsChart = ({ data = {}, isLoading = false }) => {
           duration: 1000,
           easing: 'easeOutBounce'
         },
-        // 3D depth properties
-        depth: 50,
-        groupZPadding: 10
+        depth: 50
       }
     },
     xAxis: {
-      categories: ['Total Txn', 'Total Success Txn', 'Total Failure Txn', 'Active Banks'],
+      categories: ['Total Txn', 'Success Txn', 'Failure Txn'],
       labels: {
         style: {
           color: '#374151',
           fontSize: '11px',
-          fontWeight: '500'
+          fontWeight: '500',
+          textOverflow: 'none'
         },
-        y: 15,
+        y: 25,
         rotation: 0,
-        textAlign: 'center'
+        textAlign: 'center',
+        autoRotation: false
       },
-      lineColor: '#e5e7eb',
-      tickColor: '#e5e7eb',
+      lineColor: 'transparent',
+      lineWidth: 0,
+      tickWidth: 0,
       gridLineWidth: 0,
+      opposite: false,
       title: {
-        // text: 'Transaction Categories',
-        style: {
-          color: '#374151',
-          fontSize: '12px',
-          fontWeight: '600'
-        },
-        margin: 20
+        text: null
       }
     },
     yAxis: {
-      min: 0,
-      max: 800000,
+      min: yAxisMin,
+      max: yAxisMax,
+      tickPositions: (() => {
+        const positions = [];
+        const interval = 50000;
+        for (let i = 0; i <= yAxisMax; i += interval) {
+          positions.push(i);
+        }
+        return positions;
+      })(),
       labels: {
         style: {
           color: '#374151',
-          fontSize: '10px'
+          fontSize: '12px',
+          whiteSpace: 'nowrap'
         },
         formatter: function() {
-          return Highcharts.numberFormat(this.value, 0);
-        }
+          return this.value.toLocaleString();
+        },
+        x: -10,
+        align: 'right'
       },
-      lineColor: '#e5e7eb',
-      tickColor: '#e5e7eb',
-      gridLineColor: '#f3f4f6',
+      lineColor: 'transparent',
+      lineWidth: 0,
+      tickWidth: 0,
+      gridLineWidth: 0,
+      opposite: false,
       title: {
-        text: 'Transaction Volume',
-        style: {
-          color: '#374151',
-          fontSize: '12px',
-          fontWeight: '600'
-        }
+        text: null
       }
     },
     legend: {
@@ -181,19 +267,9 @@ const TransactionAnalyticsChart = ({ data = {}, isLoading = false }) => {
               [1, '#dc2626']
             ]
           }
-        },
-        {
-          y: chartData.activeBanks,
-          color: {
-            linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-            stops: [
-              [0, '#f59e0b'],
-              [1, '#d97706']
-            ]
-          }
         }
       ],
-      colors: ['#3b82f6', '#10b981', '#ef4444', '#f59e0b']
+      colors: ['#3b82f6', '#10b981', '#ef4444']
     }],
     credits: {
       enabled: false
@@ -243,9 +319,10 @@ const TransactionAnalyticsChart = ({ data = {}, isLoading = false }) => {
           xAxis: {
             labels: {
               style: {
-                fontSize: '9px'
+                fontSize: '11px',
+                whiteSpace: 'nowrap'
               },
-              y: 20
+              y: 25
             }
           },
           yAxis: {
@@ -257,12 +334,13 @@ const TransactionAnalyticsChart = ({ data = {}, isLoading = false }) => {
           },
           title: {
             style: {
-              fontSize: '16px'
+              fontSize: '16px',
+              fontWeight: '600'
             }
           },
           plotOptions: {
             column: {
-              depth: 15,
+              depth: 25,
               dataLabels: {
                 style: {
                   fontSize: '9px'
@@ -273,18 +351,18 @@ const TransactionAnalyticsChart = ({ data = {}, isLoading = false }) => {
         }
       }]
     }
-  }), [chartData]);
+  }), [chartData, yAxisMin, yAxisMax]);
 
   if (isLoading) {
     return (
-      <motion.div 
-        className="bg-white rounded-xl p-6 shadow-lg"
+      <motion.div
+        className="bg-white/80 backdrop-blur-sm border border-gray-200/50 rounded-2xl p-6 shadow-xl"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
         <div className="animate-pulse">
-          <div className="h-6 bg-gray-200 rounded w-48 mb-8"></div>
+          <div className="h-6 bg-gray-200 rounded w-64 mb-8"></div>
           <div className="h-80 bg-gray-100 rounded-lg"></div>
         </div>
       </motion.div>
@@ -292,8 +370,8 @@ const TransactionAnalyticsChart = ({ data = {}, isLoading = false }) => {
   }
 
   return (
-    <motion.div 
-      className="bg-white rounded-xl p-6 shadow-lg"
+    <motion.div
+      className="bg-white/80 backdrop-blur-sm border border-gray-200/50 rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-shadow duration-300"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
