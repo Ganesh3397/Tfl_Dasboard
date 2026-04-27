@@ -364,26 +364,26 @@ export const apiService = {
     })
   },
 
-  // Authentication
+  // Authentication (currently not implemented in UI)
   auth: {
-    login: (credentials) => apiRequest(API_ENDPOINTS.AUTH.LOGIN, {
-      method: 'POST',
-      data: credentials,
-      fallbackToMock: false,
-      timeout: API_CONFIG.timeouts.default
-    }),
-    logout: () => apiRequest(API_ENDPOINTS.AUTH.LOGOUT, {
-      method: 'POST',
-      fallbackToMock: false
-    }),
-    refresh: () => apiRequest(API_ENDPOINTS.AUTH.REFRESH, {
-      method: 'POST',
-      fallbackToMock: false
-    }),
-    verify: () => apiRequest(API_ENDPOINTS.AUTH.VERIFY, {
-      useCache: true,
-      fallbackToMock: false
-    })
+    // login: (credentials) => apiRequest(API_ENDPOINTS.AUTH.LOGIN, {
+    //   method: 'POST',
+    //   data: credentials,
+    //   fallbackToMock: false,
+    //   timeout: API_CONFIG.timeouts.default
+    // }),
+    // logout: () => apiRequest(API_ENDPOINTS.AUTH.LOGOUT, {
+    //   method: 'POST',
+    //   fallbackToMock: false
+    // }),
+    // refresh: () => apiRequest(API_ENDPOINTS.AUTH.REFRESH, {
+    //   method: 'POST',
+    //   fallbackToMock: false
+    // }),
+    // verify: () => apiRequest(API_ENDPOINTS.AUTH.VERIFY, {
+    //   useCache: true,
+    //   fallbackToMock: false
+    // })
   },
 
   // Executive Summary KPIs
@@ -392,44 +392,48 @@ export const apiService = {
       useCache: true,
       timeout: API_CONFIG.timeouts.default
     }),
-    getSuccessRate: () => apiRequest(API_ENDPOINTS.KPI.SUCCESS_RATE, {
-      useCache: true
-    }),
-    getAverageTime: () => apiRequest(API_ENDPOINTS.KPI.AVG_TIME, {
-      useCache: true
-    }),
-    getTotalTransactions: () => apiRequest(API_ENDPOINTS.KPI.TOTAL_TRANSACTIONS, {
-      useCache: true
-    }),
-    getPendingTransactions: () => apiRequest(API_ENDPOINTS.KPI.PENDING_TRANSACTIONS, {
-      useCache: true
-    }),
-    getErrorRate: () => apiRequest(API_ENDPOINTS.KPI.ERROR_RATE, {
-      useCache: true
-    }),
-    getTimeoutRate: () => apiRequest(API_ENDPOINTS.KPI.TIMEOUT_RATE, {
-      useCache: true
+    getMetrics: () => apiRequest(API_ENDPOINTS.KPI.METRICS, {
+      useCache: true,
+      timeout: API_CONFIG.timeouts.default
     }),
     getRealtime: () => apiRequest(API_ENDPOINTS.KPI.REALTIME, {
       useCache: false,
       timeout: API_CONFIG.timeouts.liveStream
     }),
+    // getSuccessRate: () => apiRequest(API_ENDPOINTS.KPI.SUCCESS_RATE, {
+    //   useCache: true
+    // }),
+    // getAverageTime: () => apiRequest(API_ENDPOINTS.KPI.AVG_TIME, {
+    //   useCache: true
+    // }),
+    // getTotalTransactions: () => apiRequest(API_ENDPOINTS.KPI.TOTAL_TRANSACTIONS, {
+    //   useCache: true
+    // }),
+    // getPendingTransactions: () => apiRequest(API_ENDPOINTS.KPI.PENDING_TRANSACTIONS, {
+    //   useCache: true
+    // }),
+    // getErrorRate: () => apiRequest(API_ENDPOINTS.KPI.ERROR_RATE, {
+    //   useCache: true
+    // }),
+    // getTimeoutRate: () => apiRequest(API_ENDPOINTS.KPI.TIMEOUT_RATE, {
+    //   useCache: true
+    // }),
     getHistorical: (params) => apiRequest(API_ENDPOINTS.KPI.HISTORICAL, {
       params,
       useCache: true
     }),
-    getSLA: () => apiRequest(API_ENDPOINTS.KPI.SLA, {
-      useCache: true
-    })
+    // getSLA: () => apiRequest(API_ENDPOINTS.KPI.SLA, {
+    //   useCache: true
+    // })
   },
 
   // Transaction Flow Matrix (BANL, IMPS, UPI)
   transactions: {
-    getList: (params = {}) => apiRequest(API_ENDPOINTS.TRANSACTIONS.LIST, {
-      params,
-      useCache: true,
-      applyMasking: true
-    }),
+    // getList: (params = {}) => apiRequest(API_ENDPOINTS.TRANSACTIONS.LIST, {
+    //   params,
+    //   useCache: true,
+    //   applyMasking: true
+    // }),
     getLive: () => apiRequest(API_ENDPOINTS.TRANSACTIONS.LIVE, {
       useCache: false,
       applyMasking: true,
@@ -440,17 +444,17 @@ export const apiService = {
       applyMasking: true,
       timeout: API_CONFIG.timeouts.liveStream
     }),
-    getById: (id) => apiRequest(API_ENDPOINTS.TRANSACTIONS.BY_ID(id), {
-      useCache: true,
-      applyMasking: true
-    }),
-    getByRRN: (rrn) => apiRequest(API_ENDPOINTS.TRANSACTIONS.BY_RRN(rrn), {
-      useCache: true,
-      applyMasking: true
-    }),
-    getTrace: (id) => apiRequest(API_ENDPOINTS.TRANSACTIONS.TRACE(id), {
-      useCache: true
-    }),
+    // getById: (id) => apiRequest(API_ENDPOINTS.TRANSACTIONS.BY_ID(id), {
+    //   useCache: true,
+    //   applyMasking: true
+    // }),
+    // getByRRN: (rrn) => apiRequest(API_ENDPOINTS.TRANSACTIONS.BY_RRN(rrn), {
+    //   useCache: true,
+    //   applyMasking: true
+    // }),
+    // getTrace: (id) => apiRequest(API_ENDPOINTS.TRANSACTIONS.TRACE(id), {
+    //   useCache: true
+    // }),
     getFlowMatrix: () => apiRequest(API_ENDPOINTS.TRANSACTIONS.FLOW_MATRIX, {
       useCache: true,
       timeout: API_CONFIG.timeouts.default
@@ -464,16 +468,16 @@ export const apiService = {
     getUPIMatrix: () => apiRequest(API_ENDPOINTS.FLOW.UPI, {
       useCache: true
     }),
-    search: (query) => apiRequest(API_ENDPOINTS.TRANSACTIONS.SEARCH, {
-      method: 'POST',
-      data: query,
-      applyMasking: true
-    }),
-    export: (params) => apiRequest(API_ENDPOINTS.TRANSACTIONS.EXPORT, {
-      method: 'POST',
-      data: params,
-      fallbackToMock: false
-    })
+    // search: (query) => apiRequest(API_ENDPOINTS.TRANSACTIONS.SEARCH, {
+    //   method: 'POST',
+    //   data: query,
+    //   applyMasking: true
+    // }),
+    // export: (params) => apiRequest(API_ENDPOINTS.TRANSACTIONS.EXPORT, {
+    //   method: 'POST',
+    //   data: params,
+    //   fallbackToMock: false
+    // })
   },
 
   // Failure Intelligence & Error Codes
@@ -484,16 +488,16 @@ export const apiService = {
     getTopErrorCodes: () => apiRequest(API_ENDPOINTS.FAILURE_INTELLIGENCE.TOP_ERROR_CODES, {
       useCache: true
     }),
-    getErrorAnalysis: () => apiRequest(API_ENDPOINTS.FAILURE_INTELLIGENCE.ERROR_ANALYSIS, {
-      useCache: true
-    }),
-    getErrorTrends: (params) => apiRequest(API_ENDPOINTS.FAILURE_INTELLIGENCE.ERROR_TRENDS, {
-      params,
-      useCache: true
-    }),
-    getErrorDetails: (code) => apiRequest(API_ENDPOINTS.FAILURE_INTELLIGENCE.ERROR_DETAILS(code), {
-      useCache: true
-    })
+    // getErrorAnalysis: () => apiRequest(API_ENDPOINTS.FAILURE_INTELLIGENCE.ERROR_ANALYSIS, {
+    //   useCache: true
+    // }),
+    // getErrorTrends: (params) => apiRequest(API_ENDPOINTS.FAILURE_INTELLIGENCE.ERROR_TRENDS, {
+    //   params,
+    //   useCache: true
+    // }),
+    // getErrorDetails: (code) => apiRequest(API_ENDPOINTS.FAILURE_INTELLIGENCE.ERROR_DETAILS(code), {
+    //   useCache: true
+    // })
   },
 
   // Bank-wise Tenant View
@@ -501,24 +505,24 @@ export const apiService = {
     getList: () => apiRequest(API_ENDPOINTS.BANKS.LIST, {
       useCache: true
     }),
-    getStatus: () => apiRequest(API_ENDPOINTS.BANKS.STATUS, {
-      useCache: true
-    }),
-    getMetrics: (bankId) => apiRequest(API_ENDPOINTS.BANKS.METRICS(bankId), {
-      useCache: true
-    }),
-    getTenantData: (bankId) => apiRequest(API_ENDPOINTS.BANKS.TENANT_DATA(bankId), {
-      useCache: true
-    }),
+    // getStatus: () => apiRequest(API_ENDPOINTS.BANKS.STATUS, {
+    //   useCache: true
+    // }),
+    // getMetrics: (bankId) => apiRequest(API_ENDPOINTS.BANKS.METRICS(bankId), {
+    //   useCache: true
+    // }),
+    // getTenantData: (bankId) => apiRequest(API_ENDPOINTS.BANKS.TENANT_DATA(bankId), {
+    //   useCache: true
+    // }),
     getTenantView: () => apiRequest(API_ENDPOINTS.BANKS.TENANT_VIEW, {
       useCache: true
     }),
-    getConnectivity: () => apiRequest(API_ENDPOINTS.BANKS.CONNECTIVITY, {
-      useCache: true
-    }),
-    getBankSummary: (bankId) => apiRequest(API_ENDPOINTS.BANKS.BANK_SUMMARY(bankId), {
-      useCache: true
-    })
+    // getConnectivity: () => apiRequest(API_ENDPOINTS.BANKS.CONNECTIVITY, {
+    //   useCache: true
+    // }),
+    // getBankSummary: (bankId) => apiRequest(API_ENDPOINTS.BANKS.BANK_SUMMARY(bankId), {
+    //   useCache: true
+    // })
   },
 
   // NPCI Connectivity Health Checks
@@ -527,24 +531,24 @@ export const apiService = {
       useCache: true,
       timeout: API_CONFIG.timeouts.healthChecks
     }),
-    getHistory: (params) => apiRequest(API_ENDPOINTS.NPCI.HISTORY, {
-      params,
-      useCache: true
-    }),
-    getHealth: () => apiRequest(API_ENDPOINTS.NPCI.HEALTH, {
-      useCache: true,
-      timeout: API_CONFIG.timeouts.healthChecks
-    }),
-    getMetrics: () => apiRequest(API_ENDPOINTS.NPCI.METRICS, {
-      useCache: true
-    }),
-    getAlerts: () => apiRequest(API_ENDPOINTS.NPCI.ALERTS, {
-      useCache: false
-    }),
-    getConnectivityCheck: () => apiRequest(API_ENDPOINTS.NPCI.CONNECTIVITY_CHECK, {
-      useCache: false,
-      timeout: API_CONFIG.timeouts.healthChecks
-    }),
+    // getHistory: (params) => apiRequest(API_ENDPOINTS.NPCI.HISTORY, {
+    //   params,
+    //   useCache: true
+    // }),
+    // getHealth: () => apiRequest(API_ENDPOINTS.NPCI.HEALTH, {
+    //   useCache: true,
+    //   timeout: API_CONFIG.timeouts.healthChecks
+    // }),
+    // getMetrics: () => apiRequest(API_ENDPOINTS.NPCI.METRICS, {
+    //   useCache: true
+    // }),
+    // getAlerts: () => apiRequest(API_ENDPOINTS.NPCI.ALERTS, {
+    //   useCache: false
+    // }),
+    // getConnectivityCheck: () => apiRequest(API_ENDPOINTS.NPCI.CONNECTIVITY_CHECK, {
+    //   useCache: false,
+    //   timeout: API_CONFIG.timeouts.healthChecks
+    // }),
     getHeartbeat: () => apiRequest(API_ENDPOINTS.NPCI.HEARTBEAT, {
       useCache: false,
       timeout: API_CONFIG.timeouts.healthChecks
@@ -569,10 +573,10 @@ export const apiService = {
 
   // Alerts
   alerts: {
-    getList: (params = {}) => apiRequest(API_ENDPOINTS.ALERTS.LIST, {
-      params,
-      useCache: true
-    }),
+    // getList: (params = {}) => apiRequest(API_ENDPOINTS.ALERTS.LIST, {
+    //   params,
+    //   useCache: true
+    // }),
     getActive: () => apiRequest(API_ENDPOINTS.ALERTS.ACTIVE, {
       useCache: false,
       timeout: API_CONFIG.timeouts.alerts
@@ -581,29 +585,29 @@ export const apiService = {
       params,
       useCache: true
     }),
-    acknowledge: (id) => apiRequest(API_ENDPOINTS.ALERTS.ACKNOWLEDGE(id), {
-      method: 'POST',
-      fallbackToMock: false
-    }),
-    resolve: (id) => apiRequest(API_ENDPOINTS.ALERTS.RESOLVE(id), {
-      method: 'POST',
-      fallbackToMock: false
-    })
+    // acknowledge: (id) => apiRequest(API_ENDPOINTS.ALERTS.ACKNOWLEDGE(id), {
+    //   method: 'POST',
+    //   fallbackToMock: false
+    // }),
+    // resolve: (id) => apiRequest(API_ENDPOINTS.ALERTS.RESOLVE(id), {
+    //   method: 'POST',
+    //   fallbackToMock: false
+    // })
   },
 
-  // Logs
+  // Logs (currently not implemented in UI)
   logs: {
-    getList: (params = {}) => apiRequest(API_ENDPOINTS.LOGS.LIST, {
-      params,
-      useCache: true
-    }),
-    search: (query) => apiRequest(API_ENDPOINTS.LOGS.SEARCH, {
-      method: 'POST',
-      data: query
-    }),
-    getByCorrelation: (key) => apiRequest(API_ENDPOINTS.LOGS.BY_CORRELATION(key), {
-      useCache: true
-    })
+    // getList: (params = {}) => apiRequest(API_ENDPOINTS.LOGS.LIST, {
+    //   params,
+    //   useCache: true
+    // }),
+    // search: (query) => apiRequest(API_ENDPOINTS.LOGS.SEARCH, {
+    //   method: 'POST',
+    //   data: query
+    // }),
+    // getByCorrelation: (key) => apiRequest(API_ENDPOINTS.LOGS.BY_CORRELATION(key), {
+    //   useCache: true
+    // })
   }
 };
 

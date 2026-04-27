@@ -1,70 +1,34 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-
+ 
 const AuthContext = createContext(null);
-
-// Cookie helper functions
-const setCookie = (name, value, days = 30) => {
-  const expires = new Date(Date.now() + days * 864e5).toUTCString();
-  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Strict`;
-};
-
-const getCookie = (name) => {
-  return document.cookie.split('; ').reduce((r, v) => {
-    const parts = v.split('=');
-    return parts[0] === name ? decodeURIComponent(parts[1]) : r;
-  }, '');
-};
-
-const removeCookie = (name) => {
-  document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-};
-
-/**
- * CLEAN Authentication Context - No Firebase/OTP/MFA logic
- * Only hardcoded credentials with strict false initial state
- */
+ 
 export function AuthProvider({ children }) {
-  // MANDATORY: Default to false - application MUST start at login page
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  // CORRECT WAY: Check sessionStorage directly while initializing state
+  // Hyamule useEffect chi vaat baghavi lagnar nahi, state direct 'true' set hoil
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return sessionStorage.getItem('isAuthenticated') === 'true';
+  });
+ 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
-  // DEBUG: Log auth state on mount
+ 
+  // Hyachi garaj aata restore sathi nahi, fkt logging sathi thevu shakto
   useEffect(() => {
-    const storedAuth = localStorage.getItem('isAuthenticated');
-    const cookieAuth = getCookie('isAuthenticated');
-    console.log('[AuthContext] Mount - localStorage:', storedAuth, 'cookie:', cookieAuth, 'state:', isAuthenticated);
-    
-    // AUTO-RESTORE DISABLED: Always start with false, require manual login
-    // Clear any existing session data to force login
-    localStorage.removeItem('isAuthenticated');
-    removeCookie('isAuthenticated');
-    setIsAuthenticated(false);
-    console.log('[AuthContext] Session cleared - login required');
-  }, []);
-
-  /**
-   * Strict login function with hardcoded credentials only
-   * @param {Object} credentials - Login credentials
-   * @returns {Promise<Object>} Login result
-   */
+    console.log('[AuthContext] Current Auth Status:', isAuthenticated);
+  }, [isAuthenticated]);
+ 
   const login = async (credentials) => {
     setLoading(true);
     setError(null);
-
+ 
     try {
-      // Simulate brief network delay for better UX
       await new Promise(resolve => setTimeout(resolve, 500));
-
-      // STRICT: Only accept exact hardcoded credentials
+ 
       if (credentials.email === 'Tfl@123' && credentials.password === '12345678') {
-        // Successful login - set both localStorage and cookie
         setIsAuthenticated(true);
-        localStorage.setItem('isAuthenticated', 'true');
-        setCookie('isAuthenticated', 'true', 30); // 30 days
+        sessionStorage.setItem('isAuthenticated', 'true');
         return { success: true };
       } else {
-        // Failed login
         const errorMsg = 'Invalid email or password';
         setError(errorMsg);
         return { success: false, error: errorMsg };
@@ -77,17 +41,13 @@ export function AuthProvider({ children }) {
       setLoading(false);
     }
   };
-
-  /**
-   * Logout function - completely clear authentication state from all storage
-   */
+ 
   const logout = () => {
     setIsAuthenticated(false);
-    localStorage.removeItem('isAuthenticated');
-    removeCookie('isAuthenticated');
+    sessionStorage.removeItem('isAuthenticated');
     setError(null);
   };
-
+ 
   const value = {
     isAuthenticated,
     loading,
@@ -96,14 +56,14 @@ export function AuthProvider({ children }) {
     logout,
     setError
   };
-
+ 
   return (
     <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );
 }
-
+ 
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
